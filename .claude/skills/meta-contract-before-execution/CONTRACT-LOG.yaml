@@ -878,6 +878,23 @@ contracts:
           docs/deferred/contract-005-closing.md: the full sabotage retake, one final end-to-end run, the 136
           fast tests that need a container, the push and CI, and closing this contract and contract-003. All
           wait on the container engine, whose restart is the pioneer's.
+      - date: 2026-10-09
+        pioneer_decision: |
+          "merge the branches and push" - given to the session that built contract-006 (C-043), which merged its
+          branch into epic/security-hardening and pushed it, this contract's unpushed commits with it. It
+          replaces this contract's plan of one push after the evidence runs.
+        evidence: |
+          CI run 37979974537 on 338cda9 (the merged tree), ubuntu-latest. build: green; the fast suite passed
+          whole, its 136 container-bound tests included; its test step took 36 s (19:24:46 to 19:25:22 UTC).
+          e2e: 136 tests, 135 passed in 3 min 12 s, the job under 4 of its 10 minutes, "Nothing left behind"
+          green; the one failure is HarnessSelfTests.Every_named_sabotage_has_a_recorded_red_on_its_claim, the
+          stale record. First run on Linux of the BuildKit-built images, the internal run network with its door,
+          and the no-internet witness.
+        still_owed: |
+          The full sabotage retake (by hand, needs this machine's container engine), then a green CI run. T-14's
+          second half is not met on the merged tree: the fast step took 36 s against "within 10 seconds of the
+          21 s it takes today"; the tree also carries contract-006's 97 tests, and this contract's alone was last
+          measured on CI at 27 s (2026-09-29, run 36589670751). Put to the pioneer at verification.
     follows: contract-004
     progress: |
       Paused 2026-09-27 at the pioneer's instruction, to preserve capacity. Status stays approved.

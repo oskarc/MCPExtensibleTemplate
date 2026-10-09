@@ -3,8 +3,9 @@
 Written 2026-10-09 by the session that built it, following the pioneer's instruction to finish each task as well as it can
 be finished and to put what could not be finished, or was not this session's to decide, in a file instead of a question.
 
-The work is on `epic/security-hardening`, committed and not pushed. The build and the attack rounds are over. The
-documentation pass is done. What is left is the evidence that needs a container engine, then the push.
+The work is on `epic/security-hardening`. The build and the attack rounds are over and the documentation pass is done.
+On 2026-10-09 the branch was merged with the audit-trail work and pushed, on your word to the session that built that
+("merge the branches and push"), and CI ran it: section 2 says what that settled and the one thing still owed.
 
 ## 1. Choices that were yours, and what I chose
 
@@ -20,15 +21,23 @@ Each of these has a default in force now; say the word on any of them and it cha
 | 6 | Harness gaps that need a test author to cheat | Written down as known limits in the testing guide, not chased, by your decision of 1 October. | Closing them all is a sweep of the harness's self-checks onto compiled code. |
 | 7 | One provider reaching another provider's outbound calls | Left open, recorded in the roadmap's amendment of 2026-10-09 and handed to the session drawing the outbound half of Phase 2. | It belongs where the frame takes ownership of providers' outbound clients. |
 
-## 2. What could not be done today
+## 2. What CI settled on 2026-10-09, and what is still owed
 
-| What | Why not | What unblocks it |
+CI run 37979974537, on the merged branch at 338cda9, on a Linux runner with a container engine:
+
+| What | Result |
+|---|---|
+| The fast suite, all of it, the 136 tests that need a container included | Passed. Its test step took 36 seconds. |
+| The end-to-end suite, from cold, with the audit trail in the image | 135 of 136 passed, in 3 minutes 12 seconds; the job took under 4 of its 10 minutes and left nothing behind. It was the first run on Linux of the images built by BuildKit, the test network with no route out, and the check that proves the cut. |
+| The one failure | The self-test on the sabotage record, which is stale. Expected, and mine. |
+
+Still owed:
+
+| What | Why not yet | What unblocks it |
 |---|---|---|
-| The sabotage record retaken in full | It needs the container engine. A retake on 1 October reached 38 of 113 before the engine went down: 37 went red as they should, one was spoiled by the engine stopping under it, and 14 newer ones were never taken. That partial record is in the working tree, uncommitted, and the script continues from it. | Docker Desktop running. Then `bash scripts/e2e-sabotage.sh --all`, started with Git Bash by its full path, and nothing else running the end-to-end suite meanwhile. |
-| One final end-to-end run, from cold | The same. The last full runs were on 1 October: 135 of 136, the one failure being the stale record. | The same. It also runs the documented deployment as the guide now words it. |
-| 136 tests of the fast suite | They need Redis in a container. The other 663 pass, the stronger retired-words test among them. | The same. |
-| The push, and CI | Held by your plan until the two runs above are green: the branch is 25 or more commits ahead of origin, and CI would show the stale record red. The three roadmap branches were cut from this one and carry the same commits, so they are held too. | The two runs. Then one push, and CI's own two jobs. |
-| Closing the contract in the kit's record | It is marked done only when the runs are in. Closing it also closes the contract before it, and with those two the check that counts open contracts goes green. | The runs, and your word on the kit's agents for the audit and the verification. |
+| The sabotage record retaken in full | It is taken by hand, never in CI (your decision of 29 September), and this machine's container engine is down. A retake on 1 October reached 38 of 113 before the engine went down: 37 went red as they should, one was spoiled by the engine stopping under it, and 14 newer ones were never taken. That partial record is in the working tree, uncommitted, and the script continues from it. | Docker Desktop running here. Then `bash scripts/e2e-sabotage.sh --all`, started with Git Bash by its full path, and nothing else running the end-to-end suite meanwhile. Then a push, and CI is green. |
+| The fast job's time against the contract's promise | The contract promised the fast job's test step would stay within 31 seconds. It took 36 on the merged branch, which also carries the audit trail's 97 new tests. On this contract's tests alone it was last measured on CI at 27 seconds, on 29 September, before the last rounds added about 60 tests; nothing has measured it since without the audit work. | Your call when the contract is verified: accept 36 seconds for the two contracts together, or have the slowest tests trimmed. |
+| Closing the contract in the kit's record | It is marked done when the record is retaken and CI is green. Closing it also closes the contract before it, and with those the check that counts open contracts goes green. | The retake, and your word on the kit's agents for the audit and the verification. |
 
 ## 3. Owed in the documents by other work
 
