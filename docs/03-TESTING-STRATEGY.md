@@ -20,7 +20,8 @@ dotnet test McpServerTemplate.Tests --filter FullyQualifiedName~SmhiFormattersTe
 dotnet test McpServerTemplate.Tests --collect:"XPlat Code Coverage"                   # with coverage
 ```
 
-If the build stops on `NU1903`, a package has a published vulnerability: see [Open work](deferred/OPEN-WORK.md).
+If the build stops on `NU1901`–`NU1904`, a package has a published vulnerability. The message names it: raise it to a fixed
+version.
 
 ## What the fast suite holds
 

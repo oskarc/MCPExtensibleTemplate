@@ -1166,8 +1166,8 @@ public static class HttpServerComposition
     /// Kestrel's own rule (HttpUtilities.IsHostHeaderValid), written out because Kestrel keeps it internal; a
     /// test asks Kestrel's, by reflection, about every ASCII character in each place, and holds this to it.
     ///
-    /// Review round 6 — a documented limit: that comparison runs on the runtime the tests run on (10.0.1, from the
-    /// SDK global.json pins), and the image ships 10.0.12. When either runtime moves to another patch, run the
+    /// Review round 6 — a documented limit: that comparison runs on the runtime the tests run on (from the SDK
+    /// global.json pins), not on the image's. Both are 10.0.16 since 2026-12-22. When they differ, run the
     /// comparison again on the shipped runtime, as the review did. Should the two rules drift apart, the cost is
     /// precision only, and it fails closed: an entry Kestrel would let through is refused, or one it would not is
     /// accepted and matches no request.

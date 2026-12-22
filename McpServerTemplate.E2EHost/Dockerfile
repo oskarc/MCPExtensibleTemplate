@@ -15,7 +15,7 @@
 # or 0755 (an execute bit a file arrives with is kept, as in the root Dockerfile), and logs/ alone the app user's, whichever
 # builder builds it. No BuildKit-only syntax, as the root Dockerfile.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.101-noble@sha256:5504edd1267dd4deab3443f960cfab219249c8bd935fbcc358f1c24aeae23fe0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build
 WORKDIR /src
 
 COPY global.json Directory.Build.props .editorconfig ./
@@ -33,7 +33,7 @@ RUN mkdir -p /runtime/logs \
     && chmod -R u=rwX,go=rX /app \
     && chmod 0755 /app /runtime/logs
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:9651fa59abcdf177c30392cb44a820605ca5d618429ab37acbf6e7c644510b02 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb AS final
 
 # contract-005 · G-17 round 3 (CON-R3-01) — root while the tree is laid out, as in the root Dockerfile; the app user comes back last.
 USER 0:0

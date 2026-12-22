@@ -346,9 +346,9 @@ public class TransportAndPrincipalTests
     /// Kestrel would refuse a request whose Host is that entry, or the entry is empty or has a port; and one
     /// Kestrel lets through, with no port, is never refused as matching no request.
     ///
-    /// Review round 6 — a documented limit: this runs on the runtime the tests run on (10.0.1, from the SDK
-    /// global.json pins), and the image ships 10.0.12. When either runtime moves to another patch, run this
-    /// comparison again on the shipped runtime, as the review did. Should the rules drift apart, the cost is
+    /// Review round 6 — a documented limit: this runs on the runtime the tests run on (from the SDK global.json
+    /// pins), not on the image's. Both are 10.0.16 since 2026-12-22. When they differ, run this comparison
+    /// again on the shipped runtime, as the review did. Should the rules drift apart, the cost is
     /// precision only, and it fails closed.
     /// </summary>
     [Fact]

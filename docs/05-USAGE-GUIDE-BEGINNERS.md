@@ -27,11 +27,11 @@ Five words are used all through these documents:
 
 ### 1. Install what it needs
 
-The **.NET SDK, version 10.0.101**, exactly that one: the repository pins it. Get it from
+The **.NET SDK, version 10.0.405**, exactly that one: the repository pins it. Get it from
 <https://dotnet.microsoft.com/download/dotnet/10.0>, then check from the repository's folder:
 
 ```bash
-dotnet --version     # 10.0.101
+dotnet --version     # 10.0.405
 ```
 
 To run the tests you also need **Docker**.
@@ -56,7 +56,8 @@ dotnet run
 Look for a line that begins `Frame installed:`. It lists every tool and the scope it needs. You are signed in as `dev-user`,
 who has them all.
 
-If the build stops with `NU1903`, see [Open work](deferred/OPEN-WORK.md).
+If the build stops with `NU1901`–`NU1904`, a package it uses has a published vulnerability. The message names the package:
+raise it to a fixed version.
 
 ### 3. Connect your assistant
 

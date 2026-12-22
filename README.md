@@ -34,7 +34,7 @@ and JSONPlaceholder, a fake REST API for demonstration.
 - **Tool descriptions are not pinned**, so a changed one reaches clients unnoticed.
 
 The rules, built and planned, are in [Access and enforcement](docs/09-ACCESS-AND-ENFORCEMENT.md). The order of the work is
-in the [roadmap](docs/06-SECURITY-ROADMAP.md), and what must be fixed before a release in
+in the [roadmap](docs/06-SECURITY-ROADMAP.md), and what is unfinished in
 [Open work](docs/deferred/OPEN-WORK.md).
 
 ## Project Structure
@@ -63,7 +63,7 @@ in the [roadmap](docs/06-SECURITY-ROADMAP.md), and what must be fixed before a r
 
 ### Prerequisites
 
-- [.NET SDK 10.0.101](https://dotnet.microsoft.com/download/dotnet/10.0) — this exact version: `global.json` pins it and does not roll forward to a newer one
+- [.NET SDK 10.0.405](https://dotnet.microsoft.com/download/dotnet/10.0) — this exact version: `global.json` pins it and does not roll forward to a newer one
 - [Docker](https://www.docker.com/), to run the tests: the fast suite starts Redis in a container, and the end-to-end suite builds the server's image with `docker buildx` and runs it
 
 ### Build
@@ -72,8 +72,8 @@ in the [roadmap](docs/06-SECURITY-ROADMAP.md), and what must be fixed before a r
 dotnet build McpServerTemplate.sln
 ```
 
-If the restore stops on `NU1903`, a package has a published vulnerability. That is the audit doing its work:
-[Open work](docs/deferred/OPEN-WORK.md) names the ones known now.
+If the restore stops on `NU1901`–`NU1904`, a package has a published vulnerability. That is the audit doing its work, and
+the message names the package: raise it to a fixed version.
 
 ### Run in stdio mode (IDE / local)
 

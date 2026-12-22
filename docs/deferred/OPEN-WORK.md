@@ -4,21 +4,6 @@ What is started or decided and not finished, for the owner of this repository. W
 [roadmap](../06-SECURITY-ROADMAP.md); the decisions about shutting callers off are in
 [Access and enforcement](../09-ACCESS-AND-ENFORCEMENT.md#decisions-that-are-the-owners). Last gone through 2026-12-22.
 
-## Fix first: two packages with known holes stop the build
-
-CI restores packages with an audit, and two published vulnerabilities, both rated high, fail it. **Until they are fixed
-nothing can be built or released without switching the audit off.**
-
-| Vulnerability | Where it is | Fixed in | What to change |
-|---|---|---|---|
-| CVE-2026-128145 (GHSA-jhxf-6qff-p2jg): .NET denial of service, published 2026-12-10 | The .NET runtime in the shipped image, and `Microsoft.Bcl.Cryptography` 10.0.2 | 10.0.16 | The SDK in `global.json`, both image digests in the `Dockerfile`, the package, the lock files |
-| CVE-2026-142212 (GHSA-r5w3-c3gf-w53h): YamlDotNet stack exhaustion, published 2026-12-02 | `YamlDotNet` 18.1.0, in the test project only | 18.1.2 | The version in `McpServerTemplate.Tests.csproj`, the lock files |
-
-The first reaches what ships: a denial of service in the runtime is open to whoever can send the server a request.
-
-To build locally before the fix, switch the audit off for that command only, and say so when reporting the result:
-`dotnet build McpServerTemplate.sln -warnaserror -p:NuGetAudit=false`.
-
 ## Evidence that is owed
 
 CI last ran on 2026-10-09 (run 37979974537, commit 338cda9). The fast suite passed, 896 of 896. The end-to-end suite
@@ -28,6 +13,7 @@ passed 135 of 136; the one failure is the first row.
 |---|---|---|
 | The sabotage record, retaken in full | It is taken by hand, and Docker on the development machine has been down since 1 October. A retake that day reached 38 of 113: 37 failed as they should and one was spoiled when Docker stopped. 14 newer tests were never taken. The partial record is uncommitted in the working tree, and the script continues from it | Docker running, nothing else using the end-to-end suite, then `bash scripts/e2e-sabotage.sh --all` with Git Bash, started by its full path |
 | The audit trail on the shipped image (P3.12) | No end-to-end test reads the trail | Tests, each with its sabotage: Production behind TLS with Redis; the file's owner and mode; the last records on SIGTERM; one call with a real token leaving one record; a trail that cannot be written refusing a write |
+| The images built from the .NET 10.0.16 bases, and the end-to-end suite on them | Raised 2026-12-22 for CVE-2026-128145 while Docker was down. The fast suite ran on that runtime; no image has been built | A push, or Docker running |
 | Independent verification of contracts 005 and 006, and of the incoming half of Phase 2 (003) | Never run | A reader who did not build them |
 | Attack rounds against the audit trail | Never run | The same |
 
@@ -80,6 +66,15 @@ Made while building, without asking. Each holds until you say otherwise.
 
 Set by judgement, never measured: 16 KB of arguments per record, and a collector queue of 10,000 records, sent 100 at a
 time, with one second to gather a batch and five seconds for an export.
+
+**Licences that cost a company money, or are not open source**
+
+Found 2026-12-22 when every dependency's licence was read. Every other NuGet package is MIT, Apache-2.0 or BSD.
+
+| What | The problem | A way out |
+|---|---|---|
+| `JsonSchema.Net` 9.4.0, with `JsonPointer.Net` and `Json.More.Net`. It checks tool arguments, and ships in the server | The published packages carry the Open Source Maintenance Fee: a company that earns money with them, and takes in 10,000 US dollars a year or more, pays each month | `JsonSchema.Net` 8.0.5, the last version under plain MIT. Tried in a copy: it builds unchanged and gave the same verdict on 108 combinations of schema and arguments. The refusal texts are shorter, and that version gets no more fixes |
+| Redis 7.4, in the compose file of the configuration guide and in the tests | RSALv2 or SSPLv1, neither an open-source licence | Valkey, the BSD-licensed fork with the same protocol. Not tried |
 
 **Two questions still open**
 

@@ -10,7 +10,7 @@
 # same under either builder: WORKDIR makes /app as the user in force, so the tree is laid out as root and every COPY
 # names its owner; the app user comes back last. It writes nothing of its own there: its keys are made in memory.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.101-noble@sha256:5504edd1267dd4deab3443f960cfab219249c8bd935fbcc358f1c24aeae23fe0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build
 WORKDIR /src
 
 COPY global.json Directory.Build.props .editorconfig ./
@@ -22,7 +22,7 @@ COPY McpServerTemplate.Testing/ McpServerTemplate.Testing/
 COPY McpServerTemplate.TestIssuer/ McpServerTemplate.TestIssuer/
 RUN dotnet publish McpServerTemplate.TestIssuer/McpServerTemplate.TestIssuer.csproj -c Release --no-restore -o /app -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:9651fa59abcdf177c30392cb44a820605ca5d618429ab37acbf6e7c644510b02
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb
 USER 0:0
 WORKDIR /app
 COPY --from=build --chown=0:0 /app ./

@@ -15,16 +15,16 @@
 #
 # Both base images are pinned by the digest of their multi-arch index, so a tag moving on the
 # registry cannot change what this file builds, on any architecture:
-#   sdk:10.0.101-noble — the SDK global.json names, so the image compiles with the analyser set CI
+#   sdk:10.0.405-noble — the SDK global.json names, so the image compiles with the analyser set CI
 #     uses; a floating 10.0 tag fails global.json's resolution
 #   aspnet:10.0-noble-chiseled — no shell and no package manager, non-root by default
-# Resolved 2026-09-26 with `docker buildx imagetools inspect <image>:<tag>`.
+# Resolved 2026-12-22 with `docker buildx imagetools inspect <image>:<tag>`.
 #
 # No BuildKit-only syntax (COPY --chmod among it): the image is built by the engine's classic builder
 # as well as by BuildKit, and must come out the same from each. Further hardening (read-only root,
 # diagnostics off) is Phase 6's.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.101-noble@sha256:5504edd1267dd4deab3443f960cfab219249c8bd935fbcc358f1c24aeae23fe0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build
 WORKDIR /src
 
 # Restore first, from the lock file, so the restore layer is reused until a dependency changes.
@@ -45,7 +45,7 @@ RUN mkdir -p /runtime/logs \
     && chmod -R u=rwX,go=rX /app \
     && chmod 0755 /app /runtime/logs
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:9651fa59abcdf177c30392cb44a820605ca5d618429ab37acbf6e7c644510b02 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb AS final
 
 # contract-005 · G-17 round 3 (CON-R3-01) — root while the image's own tree is laid out, so WORKDIR makes
 # /app root's under either builder, and every COPY names its owner. The app user comes back last.

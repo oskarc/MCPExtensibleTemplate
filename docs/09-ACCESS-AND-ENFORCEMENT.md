@@ -81,8 +81,8 @@ row says otherwise.
 | A token longer than 8,192 characters | At once, unread |
 
 **The server sets no upper limit on a token's lifetime.** An identity provider that issues tokens for a day gives a
-caller a day of reading after their account is closed. Until rule S9 below is built, set the lifetime at the identity
-provider. The target is five minutes.
+caller a day of reading after their account is closed. The maximum is decided, 15 minutes, and not built: it is rule S9
+below. Until then, set the lifetime at the identity provider, to 15 minutes at most. The target is five.
 
 ### Once Phase 4 is built
 
@@ -99,7 +99,7 @@ anything else.
 | S6 | A caller who is shut off is told so, and is not told why or by which rule | Proposed: P4.3 |
 | S7 | An entry stays on the list at least as long as the caller's tokens can live | Planned: P4.3 |
 | S8 | A token found on an outbound call is shut off at once. It has left the process, or was about to | Proposed: P4.3, with P2.6 |
-| S9 | A token whose lifetime (`exp` minus `iat`) is over a set maximum is refused, whatever the identity provider issued | Proposed: P4.11. Without it S7 has no bound |
+| S9 | A token whose lifetime (`exp` minus `iat`) is over 15 minutes is refused, whatever the identity provider issued | Decided 2026-12-22, planned: P4.11. Without it S7 has no bound |
 
 ## What happens on unauthorised use
 
@@ -235,5 +235,5 @@ Until one is made, the recommendation is what this document states as the rule.
 | E-2 | Does the hold at 10 strikes end by itself after 24 hours | No. A caller who reached it should not come back because nobody looked |
 | E-3 | The weights marked "proposed" above | As stated. They separate a mistake (0 or 1) from an attempt (3 or more) |
 | E-4 | A missing scope costs 3 strikes, even the first time | Keep it. A client that discovers scopes by trying is slowed for ten minutes on its first try, and suspended on its second. Lowering it to 1 is kinder to such clients and gives a prober more tries |
-| E-5 | The maximum token lifetime (S9) | 15 minutes, with 5 as the target. Higher is a longer shut-off by hand |
+| E-5 | The maximum token lifetime (S9) | **Decided 2026-12-22: 15 minutes**, with 5 as the target. Higher is a longer shut-off by hand |
 | E-6 | Should an administrator be able to shut off a whole client application, for all its users | Yes (P4.12). A compromised client is one `client_id` with many subjects, and shutting them off one by one is too slow |

@@ -450,8 +450,8 @@ punishing anyone for content an upstream returned.
 - P4.9 **Every signed-in request counts** against the caller's limit: refused ones and lists too. *Added 2026-12-22.*
 - P4.10 **A weight for every rule**, checked at startup, and the `confirmation` rule split into a mistake and an attempt.
   *Added 2026-12-22.*
-- P4.11 **A maximum token lifetime**: a token issued for longer is refused. Without it the shut-off list has no safe
-  length. *Added 2026-12-22.*
+- P4.11 **A maximum token lifetime of 15 minutes**: a token issued for longer is refused, whatever the identity provider
+  allows. Without it the shut-off list has no safe length. *Added 2026-12-22; the owner set the 15 minutes that day.*
 - P4.12 **Shutting off a client application** by its `client_id`, for all its users. *Added 2026-12-22, awaiting the
   owner's word.*
 
@@ -548,7 +548,7 @@ Docker last ran in CI on the push of contract-006 (2026-10-09): see [Open work](
 | MCP01 | No secrets in the repository; hashed token ids; vault | CI scans every push for secrets; redaction tests | Redaction proven. The scan runs, and has not been tried against a planted secret. Vault: P6.3. Token lifetime: P4.11 |
 | MCP02 | Catalog scopes; a scope per tool; startup checks | Unknown scope → 78; a hidden tool is refused | Proven |
 | MCP03 | Tool lock; pinned definitions | A changed description → 78 | P5.1, P5.2 |
-| MCP04 | Lock files; package audit; bill of materials; signed images | CI restores from the lock files and fails on a package with a known hole | Proven: the build fails today, on the two packages in [Open work](deferred/OPEN-WORK.md). The rest: P5.3 |
+| MCP04 | Lock files; package audit; bill of materials; signed images | CI restores from the lock files and fails on a package with a known hole | Proven: in December 2026 the audit stopped the build on two packages with published holes until they were raised. The rest: P5.3 |
 | MCP05 | No processes; build-time bans; argument checks | Starting a process fails the build | Arguments proven. Bans: P2.10 |
 | MCP06 | Output guard | Planted instructions → event, cleaned answer | P4.6 |
 | MCP07 | Bearer tokens; the gate; `[Authorize]` beneath it | Phase 1's refusals | Proven |
@@ -591,7 +591,7 @@ Docker last ran in CI on the push of contract-006 (2026-10-09): see [Open work](
 |---|----------|--------------|-------|
 | D1 | Which identity provider is supported first. It decides how revocation is done, whether introspection exists and how fast a shut-off can be | – | **Open. Needed for P4.4 and P4.5** |
 | D2 | Redis for shared limits and the shut-off list | Required outside Development | Settled |
-| D3 | Token age per risk class | Write 5 minutes, Irreversible 60 seconds. Read has no bound | Settled for Write and Irreversible. A maximum lifetime is proposed in P4.11 |
+| D3 | Token age per risk class | Write 5 minutes, Irreversible 60 seconds. Read has no bound | Settled for Write and Irreversible. The maximum lifetime of any token is 15 minutes, decided 2026-12-22, to be built in P4.11 |
 | D4 | Keep stdio in Development | Yes | Settled |
 | D5 | The demo provider | Kept as `JsonPlaceholder`, left out of Production | Settled |
 | D6 | How long the trail is kept, and where the copy goes | 400 days; OTLP | Default in force |

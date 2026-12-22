@@ -395,11 +395,11 @@ public partial class RepositoryInvariantsTests
     /// of base fails the test below until this is changed with it, on purpose.
     /// </summary>
     private const string ShippedRuntime =
-        "mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:9651fa59abcdf177c30392cb44a820605ca5d618429ab37acbf6e7c644510b02";
+        "mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb";
 
     /// <summary>contract-005 · G-17 round 3 (CON-R3-02) — the SDK the server is published with: the one global.json names.</summary>
     private const string BuildSdk =
-        "mcr.microsoft.com/dotnet/sdk:10.0.101-noble@sha256:5504edd1267dd4deab3443f960cfab219249c8bd935fbcc358f1c24aeae23fe0";
+        "mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e";
 
     /// <summary>
     /// A Dockerfile's stages, in order: the image or earlier stage each is FROM, its name if it has one, and its instructions
@@ -559,7 +559,7 @@ public partial class RepositoryInvariantsTests
 
     /// <summary>A probe Dockerfile's two stages, as the root Dockerfile declares them, each pinned by digest.</summary>
     private const string ProbeStages =
-        $"FROM mcr.microsoft.com/dotnet/sdk:10.0.101-noble@sha256:{ProbeDigest} AS build\n"
+        $"FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:{ProbeDigest} AS build\n"
         + "RUN mkdir -p /runtime/logs\n"
         + $"FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:{ProbeDigest} AS final\n";
 
@@ -576,7 +576,7 @@ public partial class RepositoryInvariantsTests
         {
             "COPY --from a name no earlier stage has",
             $"FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:{ProbeDigest} AS final\nCOPY --from=build /app ./\n"
-                + $"FROM mcr.microsoft.com/dotnet/sdk:10.0.101-noble@sha256:{ProbeDigest} AS build\n",
+                + $"FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:{ProbeDigest} AS build\n",
             "build"
         },
         { "RUN --mount from an image", ProbeStages + "RUN --mount=type=bind,from=busybox:latest,source=/bin/busybox,target=/busybox /busybox true\n", "busybox:latest" },
