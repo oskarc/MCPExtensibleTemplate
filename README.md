@@ -64,7 +64,7 @@ in the [roadmap](docs/06-SECURITY-ROADMAP.md), and what is unfinished in
 ### Prerequisites
 
 - [.NET SDK 10.0.405](https://dotnet.microsoft.com/download/dotnet/10.0) — this exact version: `global.json` pins it and does not roll forward to a newer one
-- [Docker](https://www.docker.com/), to run the tests: the fast suite starts Redis in a container, and the end-to-end suite builds the server's image with `docker buildx` and runs it
+- [Docker](https://www.docker.com/), to run the tests: the fast suite starts Valkey, an open-source Redis, in a container, and the end-to-end suite builds the server's image with `docker buildx` and runs it
 
 ### Build
 

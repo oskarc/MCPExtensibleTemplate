@@ -445,6 +445,7 @@ punishing anyone for content an upstream returned.
   hash of the tool output that came before it, so an investigator can tell a steered agent from a hostile one.
 - P4.7 **Administrative endpoints** under `/admin`, for `mcp:admin` from the one named identity provider: suspend a
   caller, shut off a token, reinstate, revoke, read strikes. Every call is recorded as `authz_admin` with a reason.
+  That identity provider is a realm for administrators alone (D10): a provider bound to it stops the server at startup.
 - P4.8 **Revocation drill**: two instances, one Redis, two identity providers, a scripted attacker at each. It measures
   the time from the decision to the first refused request, per risk class.
 - P4.9 **Every signed-in request counts** against the caller's limit: refused ones and lists too. *Added 2026-12-22.*
@@ -471,7 +472,7 @@ punishing anyone for content an upstream returned.
 - A rule with no weight stops the server at startup.
 - Mistyped arguments, an expired token and a stopped Redis suspend nobody.
 
-**Needs from the owner first:** D1, D8 and D10. Strikes, slowing down and suspension can be built without them.
+**Needs from the owner first:** D8. Strikes, slowing down and suspension can be built without them.
 
 ### Phase 5: Tool lock and supply chain
 
@@ -589,8 +590,8 @@ Docker last ran in CI on the push of contract-006 (2026-10-09): see [Open work](
 
 | # | Decision | In force now | State |
 |---|----------|--------------|-------|
-| D1 | Which identity provider is supported first. It decides how revocation is done, whether introspection exists and how fast a shut-off can be | – | **Open. Needed for P4.4 and P4.5** |
-| D2 | Redis for shared limits and the shut-off list | Required outside Development | Settled |
+| D1 | Which identity provider is supported first. It decides how revocation is done, whether introspection exists and how fast a shut-off can be | – | **Decided 2026-12-22: Keycloak.** To be built in P4.4 and P4.5 |
+| D2 | Redis for shared limits and the shut-off list | Required outside Development | Settled. Valkey since 2026-12-22, which speaks the same protocol and is open source |
 | D3 | Token age per risk class | Write 5 minutes, Irreversible 60 seconds. Read has no bound | Settled for Write and Irreversible. The maximum lifetime of any token is 15 minutes, decided 2026-12-22, to be built in P4.11 |
 | D4 | Keep stdio in Development | Yes | Settled |
 | D5 | The demo provider | Kept as `JsonPlaceholder`, left out of Production | Settled |
@@ -598,7 +599,7 @@ Docker last ran in CI on the push of contract-006 (2026-10-09): see [Open work](
 | D7 | Requests that change nothing, when the trail or Redis is down | Refused. A setting for the trail; none for Redis | Default in force |
 | D8 | Does permanent revocation on strikes alone need a person | Yes | **Default. Confirm before P4.4** |
 | D9 | The public resource URI, which is the audience | Set per deployment. Changing it invalidates every token | Per deployment |
-| D10 | Which identity provider owns `mcp:admin`. It decides who can let a caller back in | – | **Open. Needed for P4.7** |
+| D10 | Which identity provider owns `mcp:admin`. It decides who can let a caller back in | – | **Decided 2026-12-22: a Keycloak realm of its own**, which holds administrators and no callers. To be built in P4.7 |
 
 The rules proposed on 2026-12-22 for Phase 4 are listed for the owner in
 [Access and enforcement](09-ACCESS-AND-ENFORCEMENT.md#decisions-that-are-the-owners).

@@ -5,7 +5,8 @@ using DotNet.Testcontainers.Networks;
 namespace McpServerTemplate.E2E.Harness;
 
 /// <summary>
-/// The limit store the server uses in Production.
+/// The limit store the server uses in Production: Valkey, the open-source continuation of Redis, which speaks its
+/// protocol and runs its scripts. The names here say Redis, as the setting Limits:Redis does.
 ///
 /// Production refuses to start without Limits:Redis (contract-003 · G-13), and the image runs as
 /// Production — the environment it ships for — so the walking skeleton needs a Redis on the network
@@ -17,8 +18,8 @@ namespace McpServerTemplate.E2E.Harness;
 /// </summary>
 public sealed class RedisService : IAsyncDisposable
 {
-    /// <summary>redis:7.4-alpine, by the digest of its multi-arch index (resolved 2026-09-26).</summary>
-    public const string Image = "redis:7.4-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499";
+    /// <summary>valkey/valkey:9.1.5-alpine, by the digest of its multi-arch index (resolved 2026-12-22).</summary>
+    public const string Image = "valkey/valkey:9.1.5-alpine@sha256:c2047d12bffb8c00e1aafbb2b64322250bc3ca09a3da7e0cb740d678969e94bc";
 
     /// <summary>The environment's own Redis: the name every server's base settings give Limits:Redis.</summary>
     public const string Alias = "redis.e2e.test";

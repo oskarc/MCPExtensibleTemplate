@@ -1,5 +1,12 @@
 using System.Text.Json;
-using Json.Schema;
+using System.Text.RegularExpressions;
+using Corvus.Text.Json;
+using Corvus.Text.Json.RuntimeEvaluator;
+using Corvus.Text.Json.Validator;
+using JsonElement = System.Text.Json.JsonElement;
+using JsonSchema = Corvus.Text.Json.Validator.JsonSchema;
+using JsonSerializer = System.Text.Json.JsonSerializer;
+using JsonValueKind = System.Text.Json.JsonValueKind;
 
 namespace McpServerTemplate.Infrastructure.Frame;
 
@@ -13,6 +20,54 @@ namespace McpServerTemplate.Infrastructure.Frame;
 /// </summary>
 public sealed class ArgumentGuard
 {
+    private const string Draft = "https://json-schema.org/draft/2020-12/schema";
+
+    /// <summary>What the library reports for a value that failed further down, where it says why.</summary>
+    private const string FailedFurtherDown = "The value was expected to match the subschema.";
+
+    /// <summary>
+    /// Nothing is read from disk or the network, whatever a schema refers to; no code is generated while the server runs;
+    /// and a pattern has half a second for a value, so no value can hold a thread.
+    /// </summary>
+    private static readonly JsonSchema.Options SchemaOptions = new(
+        allowFileSystemAndHttpResolution: false,
+        defaultDialect: JsonSchemaDialect.Draft202012,
+        codeGeneration: JsonSchemaCodeGeneration.Disabled,
+        regexMatchTimeout: TimeSpan.FromMilliseconds(500));
+
+    /// <summary>
+    /// The draft's own schema, made strict. A validator ignores a keyword it does not know, as the draft says it must, so
+    /// "maxLenght" would limit nothing and say nothing. Here an unknown keyword is a fault at every depth: the draft's
+    /// schema refers to itself through the dynamic anchor "meta", which this one takes over. So are the keywords older
+    /// drafts had and this one ignores, and a format it does not define. A name starting "x-" is an extension, and is let be.
+    /// </summary>
+    private static readonly JsonSchema StrictDraft = JsonSchema.FromText(
+        $$"""
+        {
+          "$schema": "{{Draft}}",
+          "$id": "urn:mcp:strict-draft",
+          "$dynamicAnchor": "meta",
+          "$ref": "{{Draft}}",
+          "properties": {
+            "$schema": { "const": "{{Draft}}" },
+            "format": {
+              "enum": [
+                "date-time", "date", "time", "duration", "email", "idn-email", "hostname", "idn-hostname", "ipv4", "ipv6",
+                "uri", "uri-reference", "iri", "iri-reference", "uuid", "uri-template", "json-pointer",
+                "relative-json-pointer", "regex"
+              ]
+            },
+            "dependencies": false,
+            "$recursiveAnchor": false,
+            "$recursiveRef": false
+          },
+          "patternProperties": { "^x-": true },
+          "unevaluatedProperties": false
+        }
+        """,
+        "urn:mcp:strict-draft",
+        SchemaOptions);
+
     private readonly JsonSchema _schema;
     private readonly IReadOnlySet<string> _declared;
     private readonly IReadOnlySet<string> _numeric;
@@ -29,9 +84,16 @@ public sealed class ArgumentGuard
     /// <summary>contract-006 · G-7 — whether the tool's input schema declares an argument of this name.</summary>
     public bool Declares(string name) => _declared.Contains(name);
 
-    /// <summary>Builds the guard from a tool's declared input schema.</summary>
+    /// <summary>
+    /// Builds the guard from a tool's declared input schema. A schema that would not be enforced as it is written is
+    /// refused: a keyword the draft does not have, a value a keyword does not take, a pattern that is not one, or a
+    /// reference to something outside the schema.
+    /// </summary>
+    /// <exception cref="ConfigurationException">The schema cannot be enforced; the message says where and why.</exception>
     public static ArgumentGuard For(JsonElement inputSchema, int maxStringLength)
     {
+        var schema = Compile(inputSchema.GetRawText());
+
         var declared = new HashSet<string>(StringComparer.Ordinal);
         var numeric = new HashSet<string>(StringComparer.Ordinal);
         if (inputSchema.TryGetProperty("properties", out var properties) && properties.ValueKind == JsonValueKind.Object)
@@ -39,16 +101,43 @@ public sealed class ArgumentGuard
             foreach (var property in properties.EnumerateObject())
             {
                 declared.Add(property.Name);
-                if (property.Value.TryGetProperty("type", out var type) && DeclaresNumber(type))
+                if (property.Value.ValueKind == JsonValueKind.Object && property.Value.TryGetProperty("type", out var type) && DeclaresNumber(type))
                 {
                     numeric.Add(property.Name);
                 }
             }
         }
 
-        // A fresh build context per schema: each tool's schema is its own document.
-        var schema = JsonSchema.Build(inputSchema, new BuildOptions { SchemaRegistry = new SchemaRegistry() });
         return new ArgumentGuard(schema, declared, numeric, maxStringLength);
+    }
+
+    private static JsonSchema Compile(string schema)
+    {
+        using var faults = JsonSchemaResultsCollector.Create(JsonSchemaResultsLevel.Detailed);
+        if (!StrictDraft.Validate(schema, faults))
+        {
+            // The first is the deepest: the place itself, before everything that holds it.
+            foreach (var fault in faults.EnumerateResults())
+            {
+                if (!fault.IsMatch)
+                {
+                    throw new ConfigurationException(
+                        $"'{fault.GetDocumentEvaluationLocationText()}' is not a keyword of JSON Schema 2020-12, or has a value the keyword does not take");
+                }
+            }
+
+            throw new ConfigurationException("it is not a JSON Schema 2020-12 schema");
+        }
+
+        try
+        {
+            // A name of its own per schema: the library keeps compiled schemas by name, and each tool's is its own document.
+            return JsonSchema.FromText(schema, $"urn:mcp:tool-input:{Guid.NewGuid():N}", SchemaOptions);
+        }
+        catch (JsonSchemaCompilationException ex)
+        {
+            throw new ConfigurationException(ex.Message, ex);
+        }
     }
 
     /// <summary>
@@ -69,6 +158,20 @@ public sealed class ArgumentGuard
                 "extraneous-argument",
                 "malicious_extraneous",
                 SafeText.Line($"The tool does not declare {string.Join(", ", undeclared)}. Send only the arguments in its input schema."));
+        }
+
+        ReadOnlyMemory<byte> document;
+        try
+        {
+            document = JsonSerializer.SerializeToUtf8Bytes(arguments, ArgumentJson.Default.IDictionaryStringJsonElement);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // JSON can carry half of a surrogate pair ("\ud800"), which is no character, and reading it as text throws.
+            return Refusal.Of(
+                "argument-schema",
+                "input_validation_fail",
+                SafeText.Of("An argument holds text that is not valid Unicode."));
         }
 
         foreach (var (name, value) in arguments)
@@ -94,21 +197,47 @@ public sealed class ArgumentGuard
             }
         }
 
-        using var document = JsonSerializer.SerializeToDocument(arguments, ArgumentJson.Default.IDictionaryStringJsonElement);
-        var result = _schema.Evaluate(document.RootElement, new EvaluationOptions { OutputFormat = OutputFormat.List });
-        if (!result.IsValid)
+        using var results = JsonSchemaResultsCollector.Create(JsonSchemaResultsLevel.Detailed);
+        try
         {
-            var reasons = (result.Details ?? [])
-                .Where(d => d.Errors is { Count: > 0 })
-                .SelectMany(d => d.Errors!.Select(e => SafeText.Value($"{d.InstanceLocation}: {e.Value}")))
-                .Take(3);
+            if (_schema.Validate(document, results))
+            {
+                return null;
+            }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            // A value the pattern could not be tried on in time has not been shown to fit.
             return Refusal.Of(
                 "argument-schema",
                 "input_validation_fail",
-                SafeText.Line($"The arguments do not match the tool's input schema: {SafeText.Join("; ", reasons)}."));
+                SafeText.Of("An argument could not be checked against the pattern in the tool's input schema in time. Send a shorter or simpler value."));
         }
 
-        return null;
+        return Refusal.Of(
+            "argument-schema",
+            "input_validation_fail",
+            SafeText.Line($"The arguments do not match the tool's input schema: {SafeText.Join("; ", Reasons(results))}."));
+    }
+
+    /// <summary>The first three places that did not fit, each with why.</summary>
+    private static List<SafeText> Reasons(JsonSchemaResultsCollector results)
+    {
+        var reasons = new List<SafeText>();
+        foreach (var result in results.EnumerateResults())
+        {
+            var message = result.IsMatch ? "" : result.GetMessageText();
+            if (message.Length > 0 && message != FailedFurtherDown)
+            {
+                reasons.Add(SafeText.Value($"{result.GetDocumentEvaluationLocationText()}: {message}"));
+                if (reasons.Count == 3)
+                {
+                    break;
+                }
+            }
+        }
+
+        return reasons;
     }
 
     private static bool DeclaresNumber(JsonElement type) => type.ValueKind switch

@@ -267,7 +267,7 @@ Tools' scopes, risk classes, per-tool limits and allowed hosts are **not** confi
 #### `Limits:Redis`
 - **Type**: `string` — a StackExchange.Redis connection string, for example `redis.internal:6379,password=...`
 - **Default**: not set; **required outside Development**
-- **Description**: Where per-caller limits and used confirmations are kept, so they hold on every instance. Without it, Development keeps them in memory; any other environment refuses to start. If Redis becomes unreachable while running, requests are refused, not let through unlimited. A connection string the Redis client cannot read stops the server, naming this key and showing none of its value. A password cannot contain a comma: the client reads one as the end of the value, quoted or not, and takes what follows as another server to connect to.
+- **Description**: Where per-caller limits and used confirmations are kept, so they hold on every instance. A server that speaks Redis's protocol: the tests and the deployment below run Valkey, which is open source. Without it, Development keeps them in memory; any other environment refuses to start. If Redis becomes unreachable while running, requests are refused, not let through unlimited. A connection string the Redis client cannot read stops the server, naming this key and showing none of its value. A password cannot contain a comma: the client reads one as the end of the value, quoted or not, and takes what follows as another server to connect to.
 
 #### `Limits:PerPrincipalPerMinute`
 - **Type**: `int` (1–1,000,000)
@@ -440,10 +440,12 @@ dotnet run
 ```yaml
 services:
   redis:
+    # Valkey, the open-source continuation of Redis (BSD-3-Clause): it speaks Redis's protocol, so the server reaches it
+    # through `Limits:Redis`. Redis itself has not been under an open-source licence alone since 7.4.
     # Pinned by the digest of its multi-arch index, as every image in this repository is: a tag can be moved on the
     # registry, a digest cannot. To update it, read the tag's current digest with
-    # `docker buildx imagetools inspect redis:7.4-alpine` (the Digest line) and put it after the @.
-    image: redis:7.4-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
+    # `docker buildx imagetools inspect valkey/valkey:9.1.5-alpine` (the Digest line) and put it after the @.
+    image: valkey/valkey:9.1.5-alpine@sha256:c2047d12bffb8c00e1aafbb2b64322250bc3ca09a3da7e0cb740d678969e94bc
     # Started again when the Docker daemon restarts or the host reboots, and after a failure, until you stop it; so is
     # each service below.
     restart: unless-stopped
@@ -780,6 +782,7 @@ Every one of these stops the server at startup, with a message saying what to fi
 | A `BaseUrl` that is not `https`, or whose host the policy does not allow | Keeps upstream calls to the declared hosts |
 | `Limits:Redis` missing outside Development, or a connection string the Redis client cannot read | Limits must hold on every instance; an unreadable one is refused without showing its value |
 | An irreversible tool without `Confirmation:Key` | It could never run safely |
+| A tool whose input schema holds a keyword or a format JSON Schema 2020-12 does not have, a value a keyword does not take, or a reference to something outside the schema | A misspelt `maxLength` would be ignored, and limit nothing. The message names the tool and the place |
 | `shutdownTimeoutSeconds` set for the HTTP server, by any route | The server stops within its own 6 seconds, inside a container's stop grace, and would ignore it |
 
 ---

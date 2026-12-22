@@ -67,14 +67,18 @@ Made while building, without asking. Each holds until you say otherwise.
 Set by judgement, never measured: 16 KB of arguments per record, and a collector queue of 10,000 records, sent 100 at a
 time, with one second to gather a batch and five seconds for an export.
 
-**Licences that cost a company money, or are not open source**
+**Licences: every part is free for a company to use**
 
-Found 2026-12-22 when every dependency's licence was read. Every other NuGet package is MIT, Apache-2.0 or BSD.
+Every dependency's licence was read on 2026-12-22. Two were not free for everyone, and both were replaced the same day:
 
-| What | The problem | A way out |
-|---|---|---|
-| `JsonSchema.Net` 9.4.0, with `JsonPointer.Net` and `Json.More.Net`. It checks tool arguments, and ships in the server | The published packages carry the Open Source Maintenance Fee: a company that earns money with them, and takes in 10,000 US dollars a year or more, pays each month | `JsonSchema.Net` 8.0.5, the last version under plain MIT. Tried in a copy: it builds unchanged and gave the same verdict on 108 combinations of schema and arguments. The refusal texts are shorter, and that version gets no more fixes |
-| Redis 7.4, in the compose file of the configuration guide and in the tests | RSALv2 or SSPLv1, neither an open-source licence | Valkey, the BSD-licensed fork with the same protocol. Not tried |
+- `JsonSchema.Net` 9.4.0, which asks a company that earns money with it for a monthly fee, by `Corvus.Text.Json.Validator`
+  5.8.15, Apache-2.0.
+- Redis 7.4, whose licence is not an open-source one, by Valkey 9.1.5, BSD-3-Clause. The client, `StackExchange.Redis`, is
+  MIT and stays, and so does the setting's name, `Limits:Redis`.
+
+What the swap to Corvus changes for whoever writes a tool: the server checks the tool's input schema when it starts, and
+does not start with one it would not enforce as it is written. `format` is enforced too, where `JsonSchema.Net` let any
+text through.
 
 **Two questions still open**
 

@@ -9,7 +9,8 @@ What holds the server to its promises, how to run it, and what a new provider mu
 | `McpServerTemplate.Tests`, the fast suite | Single methods; the frame over an in-memory stream; the shipped HTTP server in-process, with real tokens; the built program as a child process | About half a minute |
 | `McpServerTemplate.E2E`, the end-to-end suite | The shipped image in containers, called over the network | A few minutes |
 
-Docker must be running: the fast suite starts Redis in a container, and fails rather than skips without it.
+Docker must be running: the fast suite starts Valkey, an open-source Redis, in a container, and fails
+rather than skips without it.
 
 ```bash
 dotnet test McpServerTemplate.Tests    # the fast suite
@@ -90,7 +91,7 @@ Never call the real API from a test: give the client an `HttpMessageHandler` tha
 
 **What a run starts**, each in its own container:
 - the server's image, in Production, behind an nginx that terminates TLS with a certificate from a test authority made for that run
-- Redis, for the limits
+- Valkey, in Redis's place, for the limits
 - Keycloak, a real identity provider, over HTTPS, and a small test issuer for the tokens a real identity provider will not mint, such as one with the wrong audience
 - fakes for every upstream the providers call
 

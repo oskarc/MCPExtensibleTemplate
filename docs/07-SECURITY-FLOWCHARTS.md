@@ -677,7 +677,7 @@ What else stops it:
   broader than a proxy needs; whitespace or an invisible character in a resource, authority or issuer.
 - **Providers:** removing a registration, or registering anything but the provider's own types and its HTTP client; a
   namespace that holds another provider's; a declared tool the server does not serve; a tool whose annotations
-  contradict its risk class.
+  contradict its risk class, or whose input schema would not be enforced as it is written.
 - **Files and stores:** a log file or audit directory the server cannot write; a `Limits:Redis` value the Redis client
   cannot read.
 

@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="JsonSchema.Net" Version="9.4.0" />
+    <PackageReference Include="Corvus.Text.Json.Validator" Version="5.8.15" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.11" />
     <!-- CVE-2026-128145. Microsoft.IdentityModel.Tokens asks for 10.0.2, which is vulnerable, and its newest version
          (8.25.0) still does. Named here to raise it. Remove the line once that package asks for 10.0.16 or later. -->

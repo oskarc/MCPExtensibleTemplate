@@ -339,6 +339,27 @@ public sealed partial class AuditDecisionTests
         AssertRefused(added, "argument-schema", "input_validation_fail", "WARN");
     }
 
+    [Theory]
+    [InlineData("test_echo", """{"text":"\ud800"}""")]
+    [InlineData("test_echo", """{"text":["\udc00"]}""")]
+    [InlineData("test_echo", """{"text":{"\ud800":1}}""")]
+    [InlineData("test_destroy", """{"id":"\ud800"}""")]
+    public async Task Text_that_is_no_text_is_refused_and_is_on_the_trail(string tool, string arguments)
+    {
+        // Half of a surrogate pair is valid JSON and no character, and reading it throws. The SDK reads it first, so the
+        // request ends there, as malformed. Should the SDK ever let it by, the trail would throw on it when it writes the
+        // arguments: this test is what says so.
+        await using var server = await ServerAsync();
+        var echoes = TestActTools.Echoes;
+
+        var before = server.Records().Count;
+        await server.InjectAsync($$$"""{"jsonrpc":"2.0","id":"u1","method":"tools/call","params":{"name":"{{{tool}}}","arguments":{{{arguments}}}}}""");
+        var added = (await server.WaitForRecordsAsync(before + 1)).Skip(before).ToArray();
+
+        AssertRefused(added, "malformed-request", "input_validation_fail", "WARN");
+        Assert.Equal(echoes, TestActTools.Echoes);
+    }
+
     [Fact]
     public async Task Rule_output_cap()
     {

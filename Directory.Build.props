@@ -28,4 +28,14 @@
     <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
   </PropertyGroup>
 
+  <!-- Corvus.Text.Json, which checks tool arguments, brings analyzers that tell their users how to call it. They run on
+       every project that references the server, and report our uses of System.Text.Json, which with warnings as errors
+       stops the build. ExcludeAssets="analyzers" on the reference does not keep them out. Only Corvus's are removed:
+       the SDK's own analyzers still run on everything. -->
+  <Target Name="DropCorvusAnalyzers" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Analyzer.NuGetPackageId)').StartsWith('Corvus.'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>

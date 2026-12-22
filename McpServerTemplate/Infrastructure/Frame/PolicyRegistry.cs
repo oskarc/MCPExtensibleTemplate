@@ -125,9 +125,19 @@ public sealed class PolicyRegistry
                 problems.Add($"The tool '{name}' has a limit below 1 in its policy, which would refuse every call.");
             }
 
+            ArgumentGuard guard;
+            try
+            {
+                guard = ArgumentGuard.For(tool.ProtocolTool.InputSchema, policy.MaxStringArgLength);
+            }
+            catch (ConfigurationException ex)
+            {
+                problems.Add($"The tool '{name}' has an input schema the server cannot enforce as it is written: {ex.Message}.");
+                continue;
+            }
+
             // contract-006 · G-7 — a sensitive argument the tool does not declare would hide nothing: the argument the
             // provider meant to keep out of the audit trail would be recorded whole, under its real name.
-            var guard = ArgumentGuard.For(tool.ProtocolTool.InputSchema, policy.MaxStringArgLength);
             foreach (var undeclared in (policy.SensitiveArgs ?? []).Where(argument => !guard.Declares(argument)))
             {
                 problems.Add($"The tool '{name}' marks the argument '{undeclared}' as sensitive, and its input schema declares no such argument. Name the argument as the schema does, or the audit trail would record its value.");

@@ -188,6 +188,8 @@ revoked. It skips the steps.
 
 - Only a caller with the scope `mcp:admin`, issued by the identity provider that `Authentication:AdminIdentityProvider`
   names. The same scope from any other identity provider is ignored.
+- That identity provider is a Keycloak realm for administrators alone. No caller has an account in it, and no provider
+  answers to it.
 - An administrator can suspend a caller, shut off a token, reinstate a caller, order a revocation, and read a caller's
   strikes.
 - Every one of these is recorded as `authz_admin` with who did it, to whom, and the reason they gave.
@@ -228,9 +230,9 @@ Until one is made, the recommendation is what this document states as the rule.
 
 | # | Question | Recommendation, and why |
 |---|---|---|
-| D1 | Which identity provider is supported first | Open. It decides how revocation is done and how fast it can be |
+| D1 | Which identity provider is supported first | **Decided 2026-12-22: Keycloak.** Apache-2.0, run by the company itself, and already in the end-to-end tests |
 | D8 | Does permanent revocation on strikes alone need a person | Yes. An agent can be steered into breaking rules by content its user never saw |
-| D10 | Which identity provider the administrators come from | Open. It decides who can let a caller back in |
+| D10 | Which identity provider the administrators come from | **Decided 2026-12-22: a Keycloak realm of their own.** Nobody who takes over an account or a client among the callers can let a caller back in with it |
 | E-1 | What a request while suspended costs | No strikes, and the 30 minutes start again. The roadmap said 5, and 6 + 5 is over 10: a client that merely retried once would be held for review |
 | E-2 | Does the hold at 10 strikes end by itself after 24 hours | No. A caller who reached it should not come back because nobody looked |
 | E-3 | The weights marked "proposed" above | As stated. They separate a mistake (0 or 1) from an attempt (3 or more) |

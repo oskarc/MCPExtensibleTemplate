@@ -9,7 +9,8 @@ using Testcontainers.Redis;
 namespace McpServerTemplate.Tests;
 
 /// <summary>
-/// One Redis for the whole test run, started on first use (contract-003 · G-13). Production
+/// One Redis for the whole test run, started on first use (contract-003 · G-13). It is Valkey, the open-source
+/// continuation of Redis, which speaks its protocol and runs its scripts. Production
 /// refuses to start without Redis, and the in-process server runs as Production, so every test that
 /// starts a server needs one. There is no fallback: with no Docker, these tests fail — a limit that
 /// is never exercised against the store that holds it in production is not tested.
@@ -25,8 +26,8 @@ namespace McpServerTemplate.Tests;
 /// </summary>
 public static class TestRedis
 {
-    /// <summary>redis:7.4-alpine, by the digest of its multi-arch index (resolved 2026-09-26).</summary>
-    private const string Image = "redis:7.4-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499";
+    /// <summary>valkey/valkey:9.1.5-alpine, by the digest of its multi-arch index (resolved 2026-12-22).</summary>
+    private const string Image = "valkey/valkey:9.1.5-alpine@sha256:c2047d12bffb8c00e1aafbb2b64322250bc3ca09a3da7e0cb740d678969e94bc";
 
     /// <summary>The label on every container this suite starts, naming the run that owns it.</summary>
     private const string RunLabel = "org.mcp-server-template.tests.run";
