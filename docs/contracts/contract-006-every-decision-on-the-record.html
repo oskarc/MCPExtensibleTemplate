@@ -122,13 +122,13 @@
 <p class="eyebrow">contract-006 &middot; execution contract &middot; roadmap Phase 3</p>
 <h1>Every Decision on the Record</h1>
 <p class="lede">Today the server can refuse a request and leave only a line of text, allow a resource read and leave nothing, and go on serving when its log cannot be written. This contract makes every decision a record that is written before the decision takes effect.</p>
-<div class="state"><b>No gate was held. Approval waived on the pioneer&rsquo;s words, 2026-10-09.</b><span>Three sessions told the pioneer that an earlier ruling barred this work and that nothing would be built unapproved. The answer is quoted below. The contract was drawn in full in the conversation before any code; status lives in the contract log.</span></div>
+<div class="state"><b>No gate was held. Approval waived on the owner&rsquo;s words, 2026-10-09.</b><span>Three sessions told the owner that an earlier ruling barred this work and that nothing would be built unapproved. The answer is quoted below. The contract was drawn in full in the conversation before any code.</span></div>
 <div class="tally">
 <div><div class="v">12</div><div class="k">use cases</div></div>
 <div><div class="v">16</div><div class="k">guardrails</div></div>
 <div><div class="v">16</div><div class="k">tests</div></div>
 <div><div class="v">0</div><div class="k">new packages</div></div>
-<div class="hot"><div class="v">9</div><div class="k">choices the pioneer has not seen</div></div>
+<div class="hot"><div class="v">9</div><div class="k">choices the owner has not seen</div></div>
 </div>
 
 <h2>Direction</h2>
@@ -137,16 +137,16 @@
 
 <h2>What this rests on</h2>
 <p>A clause that cannot be traced to one of these is wrong, not merely debatable.</p>
-<blockquote><p>finish each task as well as you can and add a deferred file. just keep on working on the roadmap until you are done.</p><p>work as a team with the other agents</p><cite>The pioneer, 2026-10-09, in this session, answering &ldquo;nothing is built before you approve it&rdquo;.</cite></blockquote>
-<blockquote><p>The core of the application is the frame that governs the providers, it must actually hold the integrity over time, making sure there are no loopholes or workarounds.</p><cite>The founding statement, 2026-09-17.</cite></blockquote>
+<blockquote><p>finish each task as well as you can and add a deferred file. just keep on working on the roadmap until you are done.</p><p>work as a team with the other agents</p><cite>The owner, 2026-10-09, in this session, answering &ldquo;nothing is built before you approve it&rdquo;.</cite></blockquote>
+<blockquote><p>The core of the application is the frame that governs the providers, it must actually hold the integrity over time, making sure there are no loopholes or workarounds.</p><cite>The project statement, 2026-09-17.</cite></blockquote>
 <div class="table-wrap"><table>
 <tr><th>Source</th><th>What it fixes here</th></tr>
 <tr><td>Roadmap, Phase 3 and &sect;3.5</td><td>The seven work items, the event&rsquo;s field names, the event names, and &ldquo;every decision is audited&rdquo;.</td></tr>
 <tr><td>Roadmap, decisions D6 and D7</td><td>Never decided. Their stated defaults are used: keep 400 days and export by OTLP; refuse reads when the trail is down.</td></tr>
-<tr><td>The pioneer ruled that a branch which satisfies a check without giving the protection is a loophole</td><td>The record is written before the act, not after.</td></tr>
-<tr><td>The pioneer ruled that testing is central, and that tests reach no internet</td><td>End-to-end tests on the image are owed; the collector in the tests runs in-process.</td></tr>
-<tr><td>The pioneer ruled that an approved contract is finished before anything beyond it</td><td>Distinguished: the open contract is built, another session holds its one verification pass, and the pioneer said to keep working.</td></tr>
-<tr><td>The pioneer ruled that adversarial rounds follow a build</td><td>Owed. They are subagents, and the team rule forbids those today.</td></tr>
+<tr><td>The owner ruled that a branch which satisfies a check without giving the protection is a loophole</td><td>The record is written before the act, not after.</td></tr>
+<tr><td>The owner ruled that testing is central, and that tests reach no internet</td><td>End-to-end tests on the image are owed; the collector in the tests runs in-process.</td></tr>
+<tr><td>The owner ruled that an approved contract is finished before anything beyond it</td><td>Distinguished: the open contract is built, another session holds its one verification pass, and the owner said to keep working.</td></tr>
+<tr><td>The owner ruled that adversarial rounds follow a build</td><td>Owed. They are subagents, and the team rule forbids those today.</td></tr>
 </table></div>
 
 <h2>How one request is recorded</h2>
@@ -199,7 +199,7 @@
 <figcaption>All of this is new. One file belongs to one server instance for one day; the first line of the next day&rsquo;s file carries the last hash of the day before.</figcaption></figure>
 
 <h2>Tier 1 &mdash; who it is for</h2>
-<p><b>Who.</b> The people who run the server for an organisation and its security team; an investigator after an incident; the pioneer judging whether the frame holds; and the next phase, which takes access away on the strength of these records.</p>
+<p><b>Who.</b> The people who run the server for an organisation and its security team; an investigator after an incident; the owner judging whether the frame holds; and the next phase, which takes access away on the strength of these records.</p>
 <p><b>What they want.</b> To answer, for any request, who made it, what it asked for, whether it was let through and by which rule, from a record they can trust; and to be told when the record itself has stopped.</p>
 <p><b>Success.</b> Every request leaves one line. A change is never made before its line is written. A line someone alters is found by a check the server ships. No line carries a secret. The lines use the vocabulary a security monitoring system already knows, with alerts ready.</p>
 <p><b>Cost today.</b> Refusals are text lines in the ordinary log. An allowed tool call leaves a text line; an allowed resource read, prompt or completion leaves none. No line names the token or the trace it belongs to. Any line can be edited unnoticed. If the log cannot be written, the server serves on.</p>
@@ -221,12 +221,12 @@
 <tr><td class="id">UC-12</td><td><b>Audit settings are checked like every other.</b> An unknown key, a bad value or a directory that cannot be written stops startup, naming it.</td></tr>
 </table></div>
 
-<h3>Decided at the draw, without the pioneer</h3>
-<p>Each of these would have been a question at a spec lock. Each is also in <code>docs/deferred/phase-3-audit.md</code> with what overturning it would cost.</p>
+<h3>Decided at the draw, without the owner</h3>
+<p>Each of these would have been a question before the build. Each is also in <code>docs/deferred/phase-3-audit.md</code> with what overturning it would cost.</p>
 <div class="table-wrap"><table>
 <tr><th></th><th>Choice</th><th>Why</th></tr>
 <tr><td class="id">1</td><td>The tool-call event is written when the call is admitted, not when it completes, as the roadmap words it.</td><td>A record written after the act leaves a moment in which an irreversible act has happened with no record. How the call ended stays in the ordinary log, joined by the trace id.</td></tr>
-<tr><td class="id">2</td><td>A failing collector does not refuse requests; a failing file does.</td><td>The file is the record, the collector a copy. Tying every write to a remote system&rsquo;s uptime is a choice the pioneer should make knowingly.</td></tr>
+<tr><td class="id">2</td><td>A failing collector does not refuse requests; a failing file does.</td><td>The file is the record, the collector a copy. Tying every write to a remote system&rsquo;s uptime is a choice the owner should make knowingly.</td></tr>
 <tr><td class="id">3</td><td>One file per server instance.</td><td>No two processes ever write one chain.</td></tr>
 <tr><td class="id">4</td><td>A plain SHA-256 chain, not a keyed one.</td><td>It is what the roadmap states. It does not stop someone who can rewrite the whole file.</td></tr>
 <tr><td class="id">5</td><td>The default directory is <code>logs/audit</code>.</td><td>The one place the image&rsquo;s user can write, so the Dockerfile is untouched.</td></tr>
@@ -258,7 +258,7 @@
 </table></div>
 
 <h2>Tier 4 &mdash; acceptance tests</h2>
-<p>No disappointment line and no pre-mortem were asked: the gate was waived. The tests were drafted against the standing answer the pioneer gave for the two contracts before this one: &ldquo;Pre mortem is if there are holes or security issues as a result of our work here.&rdquo;</p>
+<p>No disappointment line and no pre-mortem were asked: the gate was waived. The tests were drafted against the standing answer the owner gave for the two contracts before this one: &ldquo;Pre mortem is if there are holes or security issues as a result of our work here.&rdquo;</p>
 <div class="table-wrap"><table>
 <tr><th></th><th>Covers</th><th>What is checked, and what failure looks like</th></tr>
 <tr><td class="id">T-1</td><td class="holds">G-1, 2</td><td>Every rule the gate can refuse by is driven through a real client. Fails if any leaves other than exactly one record with that rule, the wrong event name or level, or if the tool ran. A rule in the source with no driver fails the test.</td></tr>
@@ -327,14 +327,13 @@
 <h2>The gate</h2>
 <div class="gate">
 <h3>What was waived, and what still holds</h3>
-<p>No approval was asked. The pioneer&rsquo;s instruction to keep working stands in for it, and the entry in the contract log says so, so the record does not claim tiers the pioneer approved.</p>
-<p>What still holds: the contract was drawn before any code. A deviation found while building is recorded on the contract, not resolved quietly, and anything that needs the pioneer goes into the deferred file instead of stopping the work. A change to this contract is a whole redraw of this page and the conversation.</p>
+<p>No approval was asked. The owner&rsquo;s instruction to keep working stands in for it, so the record does not claim tiers the owner approved.</p>
+<p>What still holds: the contract was drawn before any code. A deviation found while building is recorded on the contract, not resolved quietly, and anything that needs the owner goes into the deferred file instead of stopping the work. A change to this contract is a whole redraw of this page and the conversation.</p>
 <p>Deliberately left open, so reading this page as it stands is itself a decision: the nine choices above; the 400 days; whether a failing collector should ever refuse writes; and whether the chain should be keyed.</p>
 </div>
 
 <div class="foot">
 <p><b>Read this session, before drawing.</b> The roadmap in full. In the product: GovernedServer, RequestGate, Caller and Refusal, FrameIntegrity, SettingsAllowlist, Policy, PolicyRegistry (first part), LimitStore, ArgumentGuard, Confirmation, ToolCallLoggingFilter, LogSafe, HostBuilders, Program, IdentityRegistration, PrincipalNormalization, OriginGuardMiddleware, the composition and pipeline order in HttpServerComposition, the settings files and the Dockerfile. In the tests: the frame harness, the in-process server, the test modules, the gate client, the Redis fixture. The SDK&rsquo;s own documentation for message filters, the shared Items and the stream transports. Every recorded ruling, forty in all.</p>
-<p><b>Not read.</b> The ledger of learnings: it is closed to this session while a review is open, so trial and adopted candidates could not be cited.</p>
 <p><b>No product code had changed when this page was written.</b></p>
 </div>
 </div>

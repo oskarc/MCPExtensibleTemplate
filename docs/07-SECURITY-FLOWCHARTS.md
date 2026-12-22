@@ -194,7 +194,7 @@ flowchart TB
 
 > **Amended 2026-09-24 (contract-003 as built).** Before any of the refusals above, an incoming-message gate refuses any request kind the frame does not govern. The binding and scope refusals apply to resources, prompts and completions as well as tools, and a hidden item is refused in the same words as a forbidden one, so a refusal does not confirm it exists.
 
-> **Amended 2026-10-09 (contract-005 as built).** Two corrections to the paragraph above. A tool whose scope the caller lacks is refused as `insufficient_scope`, naming the tool and the scope: to a caller of the tool's own trust domain, that does confirm the tool exists. And an item of another trust domain — a tool, a resource or a prompt — is refused in the words for one that does not exist (the pioneer's decision of 2026-09-29), so a refusal never confirms what another trust domain holds; the log keeps the rule that refused it, `idp-binding`.
+> **Amended 2026-10-09 (contract-005 as built).** Two corrections to the paragraph above. A tool whose scope the caller lacks is refused as `insufficient_scope`, naming the tool and the scope: to a caller of the tool's own trust domain, that does confirm the tool exists. And an item of another trust domain — a tool, a resource or a prompt — is refused in the words for one that does not exist (the owner's decision of 2026-09-29), so a refusal never confirms what another trust domain holds; the log keeps the rule that refused it, `idp-binding`.
 
 ## 4. Routing a token to its identity provider
 

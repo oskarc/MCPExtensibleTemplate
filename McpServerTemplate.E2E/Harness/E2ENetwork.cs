@@ -25,11 +25,11 @@ namespace McpServerTemplate.E2E.Harness;
 /// known before the server starts, because KnownProxies names them), and Docker hands out the
 /// upper half to everything else, so a static address can never be taken by a dynamic one.
 ///
-/// contract-005 · UC-6 — the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and
+/// contract-005 · UC-6 — the owner's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and
 /// mock any calls"), as implemented: the network resolves no real name. Every container joins it one way
 /// (<see cref="OnTheRunNetwork"/>), with its own loopback address as its only name server (<see cref="NameServer"/>) and no
 /// search domain, so every call a server makes by name is answered by a fake of the run or fails at the name lookup.
-/// contract-005 · UC-6 — the pioneer's ruling on names versus a real cut, "no internet access mock everything": the network
+/// contract-005 · UC-6 — the owner's ruling on names versus a real cut, "no internet access mock everything": the network
 /// itself is cut as well. It is created internal (<see cref="CreateAsync"/>), so no container on it has a route off it, by name
 /// or by an address written as one; the test process reaches it through the run's one door (<see cref="Door"/>), and a live
 /// witness at the environment's start tries a public address from both sides (<see cref="Door.WitnessAsync"/>).
@@ -82,7 +82,7 @@ public static class E2ENetwork
         OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsMacOS() ? "macos" : "other";
 
     /// <summary>
-    /// contract-005 · UC-6 — the pioneer's decision of 2026-09-29 ("2. yes, cut it and mock any calls"): the one name server
+    /// contract-005 · UC-6 — the owner's decision of 2026-09-29 ("2. yes, cut it and mock any calls"): the one name server
     /// every container of a run is given, its own loopback address. Docker's embedded DNS (127.0.0.11 in the container)
     /// answers the run network's own names — every alias the upstream and issuer registries give out, every service and
     /// server — itself, and forwards any other name to the container's name servers; a name server given as a container's
@@ -99,7 +99,7 @@ public static class E2ENetwork
     public const string NameServer = "127.0.0.1";
 
     /// <summary>
-    /// contract-005 · the pioneer's decision of 2026-09-29 — no search domain: Docker's "." for none (moby's resolvconf,
+    /// contract-005 · the owner's decision of 2026-09-29 — no search domain: Docker's "." for none (moby's resolvconf,
     /// OverrideSearch). Without it a container keeps the host's own search domains, which are tried first for a name with
     /// fewer dots than the host's ndots; the forward of that try fails SERVFAIL, and musl's resolver (the Alpine images:
     /// nginx, Redis, WireMock) stops at a SERVFAIL instead of trying the name itself, so a front could not find its server by
@@ -206,7 +206,7 @@ public static class E2ENetwork
     /// <summary>
     /// contract-005 · G-4, UC-6 — the one way a container of the run is made: of <paramref name="image"/>, on
     /// <paramref name="network"/>, carrying the run's labels (<see cref="RunLabels"/>), with <see cref="NameServer"/> as its only
-    /// name server and no search domain (<see cref="NoSearchDomain"/>) — the pioneer's decision of 2026-09-29, "cut it and mock
+    /// name server and no search domain (<see cref="NoSearchDomain"/>) — the owner's decision of 2026-09-29, "cut it and mock
     /// any calls", as implemented (names). HarnessSelfTests fails on a file of the suite that makes a container builder, joins a
     /// container to a network, or sets a startup callback any other way.
     ///
@@ -461,7 +461,7 @@ public static class E2ENetwork
     }
 
     /// <summary>
-    /// contract-005 · UC-6 — the pioneer's decision of 2026-09-29: each container attached to <paramref name="network"/> that was
+    /// contract-005 · UC-6 — the owner's decision of 2026-09-29: each container attached to <paramref name="network"/> that was
     /// not started resolving no real name, as the engine records how it started — its name servers, search domains and, since
     /// G-17 round 2 (HAR-R2-08), host names written in — named with what it was given (<see cref="CouldResolveRealNames"/>).
     /// Empty when every one was started with <see cref="NameServer"/> alone, no search domain and no host name written in. A

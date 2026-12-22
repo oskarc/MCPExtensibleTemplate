@@ -1,9 +1,9 @@
 # Deferred — the audit trail (roadmap Phase 3, contract-006)
 
-Written 2026-10-09 by the session that built it, on the pioneer's instruction to finish each task as well as it can be
+Written 2026-10-09 by the session that built it, on the owner's instruction to finish each task as well as it can be
 finished and to put what could not be finished, or was not this session's to decide, in a file instead of a question.
 
-The work was built on the branch `roadmap/phase-3-audit`, in its own worktree. On 2026-10-09 the pioneer said "merge the
+The work was built on the branch `roadmap/phase-3-audit`, in its own worktree. On 2026-10-09 the owner said "merge the
 branches and push", and it was merged into `epic/security-hardening` (94eda73) and pushed, ahead of the open contract's
 closing pass, which the sessions had agreed to wait for. It has never run in a container on the machine it was built on.
 
@@ -44,8 +44,8 @@ seconds.
 | The audit trail itself shown on the shipped image | No end-to-end test reads the audit trail yet. Writing one needs the container engine on this machine, to see it fail first and to take its sabotage, and the engine is down. CI did run the image with the trail in it, and every existing end-to-end test but the stale record passed, so nothing that was tested broke. | Docker Desktop running. Then end-to-end tests, each with its sabotage: the trail in Production behind the TLS front with Redis; the file's owner and mode in the image; the last records on SIGTERM; a tool call with a real token leaving one record; the trail unwritable (a read-only mount) refusing a write. |
 | ~~136 existing tests of the fast suite~~ | Shown since: they need Redis in a container, could not run where this was built, and all passed in CI on the push (896 of 896). | Nothing. |
 | The adversarial rounds your ruling puts after every build | They are subagents; you told the sessions to use none. | Your word that they may run, or another way to attack the work. |
-| The kit's own steps after a build: the session audit, the independent verification, and writing what was learned to the ledger | The first two are kit agents. The third needs the ledger, which is closed while a review is open, or a kit agent. | Your word on whether the kit's own agents count as subagents, which three sessions have asked. The contract is recorded as implemented and unverified. |
-| Merging and pushing | Done on 2026-10-09, on the pioneer's word, ahead of the open contract's closing pass. The push carried that contract's unpushed commits too, and its sabotage record is stale until the container engine is back. | Nothing. |
+| An independent verification of this contract | It has not been run: the work is implemented and unverified. | Your word on who does it. |
+| Merging and pushing | Done on 2026-10-09, on the owner's word, ahead of the open contract's closing pass. The push carried that contract's unpushed commits too, and its sabotage record is stale until the container engine is back. | Nothing. |
 
 ## 3. What was owed in files another session held
 
@@ -117,10 +117,9 @@ For the two contracts being drawn beside this one:
   error for an irreversible tool instead of the refusal that names the reason. Nothing runs. Over HTTP it is refused by
   name. Found while testing; not this contract's to change.
 
-## 6. What the work taught, held here
+## 6. What the work taught
 
-These are observations for the kit's ledger. The ledger is closed to this session and the agent that records for it is
-a subagent, so they are kept here until one of those changes.
+What building this showed, kept for whoever builds next.
 
 1. The SDK rejects some requests before any incoming filter runs. A guarantee worded "every request passes the frame"
    is false for them, and only reading the trail after sending such a request showed it.
@@ -134,8 +133,6 @@ a subagent, so they are kept here until one of those changes.
    frame found it.
 6. Writing a rule for every refusal needed the rules to be findable. A scan of the source for rule names, tied to test
    names, found the two that no request can reach.
-7. Three sessions on one branch needed a rule for record ids, for shared files and for who presents a review before any
-   of them could start; the kit has no entry for it.
 
 ## 7. Next on the roadmap for this session
 

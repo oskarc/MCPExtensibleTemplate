@@ -103,7 +103,7 @@ public sealed class Refusal
         new(rule, securityEvent, message ?? throw new ArgumentNullException(nameof(message)), null);
 
     /// <summary>
-    /// contract-005 · T-5 — the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "1: A"): a refusal the
+    /// contract-005 · T-5 — the owner's decision of 2026-09-29 (contract-005's revision of that date, "1: A"): a refusal the
     /// log records as it is, by its own rule and in its own words, and the caller is answered as <paramref name="shownAs"/>. A
     /// tool of a provider bound to another identity provider is refused this way, answered as a tool that does not exist, so
     /// the reply does not confirm that the tool exists in another trust domain; the operator reading the log still sees the

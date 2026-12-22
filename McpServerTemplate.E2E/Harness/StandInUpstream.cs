@@ -18,7 +18,7 @@ namespace McpServerTemplate.E2E.Harness;
 /// the address it came from, its method, its Host and its path — which is its journal: <see cref="RecordedAsync"/>
 /// reads it back from the container's log, so nothing about it is taken on trust from WireMock's admin API.
 ///
-/// contract-005 · T-6 — the pioneer's decision of 2026-09-29 ("2. yes, cut it and mock any calls") and T-6's own clauses ask
+/// contract-005 · T-6 — the owner's decision of 2026-09-29 ("2. yes, cut it and mock any calls") and T-6's own clauses ask
 /// three more things of it. Its record keeps each request whole — every header as it arrived, and its body — as WireMock's
 /// journal does, so "no journal entry anywhere in the run contains the caller's token in any header, URL or body" holds for
 /// this owner too (<see cref="WholeRecordsAsync"/>): nginx's own variables name headers one by one, so the record is written

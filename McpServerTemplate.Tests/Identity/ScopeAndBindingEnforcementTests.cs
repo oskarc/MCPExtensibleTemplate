@@ -128,7 +128,7 @@ public class ScopeAndBindingEnforcementTests
         // refused as a binding violation, not as a missing scope, because the two call for
         // different action: one can be requested, the other cannot.
         //
-        // contract-005 · T-5 — changed by the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "1: A").
+        // contract-005 · T-5 — changed by the owner's decision of 2026-09-29 (contract-005's revision of that date, "1: A").
         // The binding violation is the rule the server logs (authz_fail, rule=idp-binding), and the partner is answered in the
         // words for a tool that does not exist: a reply must not confirm that an item exists in another trust domain, as a
         // resource's or a prompt's already did not. Until that decision this test asserted idp-binding in the reply; it now
@@ -162,7 +162,7 @@ public class ScopeAndBindingEnforcementTests
     }
 
     /// <summary>
-    /// contract-005 · G-17 round 2 — the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "1: A"), for a
+    /// contract-005 · G-17 round 2 — the owner's decision of 2026-09-29 (contract-005's revision of that date, "1: A"), for a
     /// resource and a prompt as for a tool: a caller from another trust domain is answered in the words for one that does not
     /// exist, and the log keeps the rule that refused it, idp-binding. A resource or a prompt of another trust domain was logged
     /// as not-permitted, while a tool was logged as idp-binding; the reply is unchanged.

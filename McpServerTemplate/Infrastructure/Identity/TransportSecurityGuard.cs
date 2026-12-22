@@ -9,7 +9,7 @@ namespace McpServerTemplate.Infrastructure.Identity;
 /// the server refuses to start unless it sits behind a proxy it has been told to trust, which is
 /// the deployment where plaintext on the loopback hop is the intended design.
 ///
-/// <para><b>Narrowed 2026-09-20, by the pioneer's decision.</b> This guard used to accept a second
+/// <para><b>Narrowed 2026-09-20, by the owner's decision.</b> This guard used to accept a second
 /// branch: a certificate path or subject, taken as evidence that the server terminates TLS itself.
 /// It never did. Nothing read either key, and Program.cs binds http:// unconditionally — so
 /// setting HttpTransport:Certificate:Path satisfied the check and the server went on serving

@@ -31,7 +31,7 @@ namespace McpServerTemplate.E2E.Harness;
 /// through: <see cref="StartServerAsync"/> with a <see cref="SettingsDelta"/>, the
 /// <see cref="UpstreamRegistry"/>, the <see cref="IssuerRegistry"/>, and <see cref="E2ENetwork.Subnet"/>.
 ///
-/// contract-005 · UC-6 — the pioneer's decision of 2026-09-29 ("2. yes, cut it and mock any calls"): the run's network
+/// contract-005 · UC-6 — the owner's decision of 2026-09-29 ("2. yes, cut it and mock any calls"): the run's network
 /// resolves no real name (<see cref="E2ENetwork.NameServer"/>), so every call a server of the run makes is answered by a
 /// fake the registries give out or fails at the name lookup. The start checks it of every container it started (phase
 /// 'environment: no real names'), and T-6 of every container there when it runs. contract-005 · G-17 round 2 (HAR-R2-08) — and
@@ -403,7 +403,7 @@ public sealed class E2EEnvironment : IAsyncDisposable
             var started = upstreams.ToDictionary(u => u.Key, u => u.Value.Result);
             await Timings.MeasureEnvironmentAsync("environment: upstreams", () => CheckUpstreamsAsync(docker, network, pki, started, cancellationToken));
 
-            // contract-005 · the pioneer's decision of 2026-09-29 ("2. yes, cut it and mock any calls") — before any test runs,
+            // contract-005 · the owner's decision of 2026-09-29 ("2. yes, cut it and mock any calls") — before any test runs,
             // every container the environment started, as the engine records it, resolves no real name (E2ENetwork.NameServer).
             await Timings.MeasureEnvironmentAsync("environment: no real names", () => CheckNoRealNamesAsync(docker, network, cancellationToken));
 
@@ -706,7 +706,7 @@ public sealed class E2EEnvironment : IAsyncDisposable
     }
 
     /// <summary>
-    /// contract-005 · UC-6 — the pioneer's decision of 2026-09-29 ("2. yes, cut it and mock any calls"): every container on the
+    /// contract-005 · UC-6 — the owner's decision of 2026-09-29 ("2. yes, cut it and mock any calls"): every container on the
     /// run's network was started resolving no real name — its own loopback as its only name server, and no search domain
     /// (<see cref="E2ENetwork.OnTheRunNetwork"/>) — read from the engine's own record of how each started, not from what the
     /// harness asked for. A container that could resolve a real name could reach the internet by it, and a call to a host with

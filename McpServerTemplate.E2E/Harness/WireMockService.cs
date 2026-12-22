@@ -16,7 +16,7 @@ namespace McpServerTemplate.E2E.Harness;
 /// CA, under every host name the upstream registry gives it: the real provider hosts
 /// (opendata-download-metfcst.smhi.se and jsonplaceholder.typicode.com; opendata-download-metobs.smhi.se
 /// is T-15's stand-in's) and the neutral alias wiremock.e2e.test. Inside the network those names resolve to this container,
-/// so the server under test calls its upstreams by their real names and reaches the fake. contract-005 · the pioneer's
+/// so the server under test calls its upstreams by their real names and reaches the fake. contract-005 · the owner's
 /// decision of 2026-09-29 — and a name with no fake on the network resolves to nothing (<see cref="E2ENetwork.NameServer"/>):
 /// the call fails at the name lookup, where it used to resolve to the real host and fail TLS there.
 ///

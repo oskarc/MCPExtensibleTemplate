@@ -10,7 +10,7 @@
 **/logs
 # Test results, including the end-to-end timings and diagnostics a run writes.
 **/TestResults
-# The kit, the repository's history and the documentation are not inputs to any image.
+# Claude Code's folder, the repository's history and the documentation are not inputs to any image.
 .claude/
 .git
 docs/

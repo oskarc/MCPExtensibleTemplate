@@ -72,7 +72,7 @@ jobs:
     # (run 36256722454, 2026-09-26, cold: image builds, pulls and Keycloak), took 1 min 47 s. Add the
     # confirmation-expiry wait T-8 must sit out (121 s), and a stated margin of three times the measured
     # job (5 min 21 s) for the test classes still to come, each with its own server: 9 min 09 s, set at
-    # 10. Exceeding it fails the job, and reshaping the suite is put to the pioneer rather than the
+    # 10. Exceeding it fails the job, and reshaping the suite is put to the owner rather than the
     # number raised quietly.
     timeout-minutes: 10
 
@@ -95,7 +95,7 @@ jobs:
       # it is run by scripts/e2e-sabotage.sh, by hand, and never in CI. The harness refuses to start with MCP_E2E_SABOTAGE
       # set in any CI run; this step says so first, before anything runs. contract-005 · G-17 round 1 (HAR-R1-07) — and a
       # control run's MCP_E2E_CONTROL, which would run a handful of tests where the suite must run whole. contract-005 · the
-      # pioneer's decision of 2026-09-29 ("3. B") removed the scheduled retake that ran the record in CI: the full retake
+      # owner's decision of 2026-09-29 ("3. B") removed the scheduled retake that ran the record in CI: the full retake
       # is run by hand (bash scripts/e2e-sabotage.sh --all), and no workflow admits a sabotage.
       - name: No sabotage
         run: |

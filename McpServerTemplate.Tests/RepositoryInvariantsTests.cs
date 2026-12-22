@@ -199,7 +199,7 @@ public partial class RepositoryInvariantsTests
 
     /// <summary>
     /// The repository's own source under <paramref name="directory"/>: build output, logs, test results, git's and the
-    /// editor's state, and the kit, which is not source, left out.
+    /// editor's state, and Claude Code's folder, left out.
     /// </summary>
     private static IEnumerable<string> SourceFiles(string directory, string pattern)
     {
@@ -749,7 +749,7 @@ public partial class RepositoryInvariantsTests
             .Order(StringComparer.Ordinal)
             .ToArray();
 
-        // Positive control: the workflows were found, and read as workflows. contract-005 · the pioneer's decision of
+        // Positive control: the workflows were found, and read as workflows. contract-005 · the owner's decision of
         // 2026-09-29 ("3. B") removed the second one, the scheduled sabotage retake; ci.yml is the one there is.
         Assert.Contains(".github/workflows/ci.yml", files);
         Assert.All(files.Where(f => f.StartsWith(".github/workflows/", StringComparison.Ordinal)), f => Assert.Contains("jobs:", File.ReadAllText(Path.Combine(root, f)), StringComparison.Ordinal));

@@ -7,12 +7,12 @@ namespace McpServerTemplate.E2E;
 /// contract-005 · T-6 (G-7, G-8, G-11 · UC-6) — with one fake's alias removed, that tool's call fails at the name lookup, and
 /// no container of the run resolves a real name.
 ///
-/// The pioneer's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and mock any calls"), as
+/// The owner's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and mock any calls"), as
 /// implemented, cut the run's network off from real names: every container is started with its own loopback address as its
 /// only name server and no search domain (<see cref="E2ENetwork.NameServer"/>), so Docker's embedded DNS answers the network's
 /// own names and fails every other at once. T-6's "that tool's call fails TLS" reads "fails at the name lookup".
 ///
-/// contract-005 · UC-6 — the pioneer has since ruled on names versus a real cut: "no internet access mock everything". The network
+/// contract-005 · UC-6 — the owner has since ruled on names versus a real cut: "no internet access mock everything". The network
 /// itself is cut as well: it is internal (<see cref="E2ENetwork.CreateAsync"/>), so no container of the run reaches the internet
 /// by an address written as one either, and the test process reaches the run through its one door (<see cref="Door"/>). That
 /// half of T-6's "nothing reaches the internet" is witnessed live at the environment's start, a public address tried from a

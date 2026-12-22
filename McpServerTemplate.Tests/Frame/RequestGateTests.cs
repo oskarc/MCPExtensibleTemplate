@@ -112,7 +112,7 @@ public class RequestGateTests
     /// respelled a hidden resource's URI was told it exists, and what it is, while a missing one was echoed as sent. The reply
     /// names the URI as the caller sent it, so the hidden one respelled gets the words a missing one spelled the same way gets,
     /// whether it is hidden by its scope or by its trust domain. The log keeps the key it was matched to, and the rule: for
-    /// another trust domain's resource, idp-binding (the pioneer's decision 1 (A), as for a tool).
+    /// another trust domain's resource, idp-binding (the owner's decision 1 (A), as for a tool).
     /// </summary>
     [Theory]
     [InlineData(false)]

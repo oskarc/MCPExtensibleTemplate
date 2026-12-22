@@ -13,8 +13,8 @@ namespace McpServerTemplate.E2E;
 /// from another trust domain that the item is there. What the bound providers serve is read from the image's own
 /// startup line (G-11); an idp-a caller seeing every one of them listed is the witness that the lists list them.
 ///
-/// The tool row was held for the pioneer from 2026-09-29, because contract-002's T-6 held that such a call is refused
-/// in the reply by its own rule, idp-binding. The pioneer's decision of 2026-09-29 (contract-005's revision of that date,
+/// The tool row was held for the owner from 2026-09-29, because contract-002's T-6 held that such a call is refused
+/// in the reply by its own rule, idp-binding. The owner's decision of 2026-09-29 (contract-005's revision of that date,
 /// "1: A") settled it: a tool of the other trust domain is answered as a tool that does not exist, as a resource and a
 /// prompt already were, and the server's log keeps the rule that refused it, idp-binding — which contract-002's T-6
 /// (ScopeAndBindingEnforcementTests) now asserts in the log line instead of the reply.

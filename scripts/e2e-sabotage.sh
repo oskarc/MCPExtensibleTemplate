@@ -33,7 +33,7 @@
 # and its message kept. It cannot prove a red was taken — a fingerprint anyone can compute is no proof of a run, and CI
 # refuses sabotages on every run — and a change to the harness or the product marks no entry stale. The full retake, run by
 # hand (bash scripts/e2e-sabotage.sh --all), proves the reds: it takes every one afresh, each beside its control run, and
-# exits 1 when any does not go red on its claim. contract-005 · the pioneer's decision of 2026-09-29 (contract-005's
+# exits 1 when any does not go red on its claim. contract-005 · the owner's decision of 2026-09-29 (contract-005's
 # revision of that date, "3. B") removed the scheduled retake that ran it in CI, and --same-verdicts, which it ran with.
 #
 #   bash scripts/e2e-sabotage.sh               retake what is missing, stale or not red, and keep the rest: each red took
@@ -142,7 +142,7 @@ if [ "$check" -eq 1 ]; then
   exit 0
 fi
 
-# contract-005 · G-11 — never in CI, on any run: a sabotage weakens the environment on purpose. contract-005 · the pioneer's
+# contract-005 · G-11 — never in CI, on any run: a sabotage weakens the environment on purpose. contract-005 · the owner's
 # decision of 2026-09-29 ("3. B") removed the scheduled retake, the one CI run G-17 round 1 (HAR-R1-01) had admitted here and
 # in the harness; the full retake is run by hand.
 if [ -n "${CI+set}" ]; then

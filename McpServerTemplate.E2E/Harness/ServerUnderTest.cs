@@ -29,7 +29,7 @@ public enum ServerBuild
 ///
 /// contract-005 · G-8 — the image built from the repository's Dockerfile, configured through its
 /// environment only: the base settings below, then the test class's <see cref="SettingsDelta"/>.
-///   Names:     contract-005 · the pioneer's decision of 2026-09-29 — the container resolves no real
+///   Names:     contract-005 · the owner's decision of 2026-09-29 — the container resolves no real
 ///              name (<see cref="E2ENetwork.NameServer"/>), so a call to a host with no fake fails at
 ///              the name lookup and reaches nothing.
 ///   Trust:     SSL_CERT_FILE and SSL_CERT_DIR both name the run's test CA and nothing else, so a

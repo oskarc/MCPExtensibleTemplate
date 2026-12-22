@@ -232,7 +232,7 @@ public sealed partial class HarnessSelfTests
     /// names the test. Any skip counted as held before; now a skip that names no decision fails here, and so does an entry no
     /// skipped test names, which would outlive its decision.
     ///
-    /// contract-005 · T-5 — the list may be empty, and is: the pioneer's decision of 2026-09-29 (contract-005's revision of
+    /// contract-005 · T-5 — the list may be empty, and is: the owner's decision of 2026-09-29 (contract-005's revision of
     /// that date, "1: A") released its one entry, T-5's tool row. The file and this check stay for the next held test.
     /// </summary>
     [Fact]
@@ -267,7 +267,7 @@ public sealed partial class HarnessSelfTests
     /// row's, and its message is kept — an entry's message deleted, or its row edited alone, fails here. It cannot prove a red
     /// was taken: a fingerprint anyone can compute is no proof of a run, and CI refuses sabotages on every run. The full
     /// retake, run by hand (scripts/e2e-sabotage.sh --all), proves the reds: it takes every one afresh, each beside its
-    /// control run. contract-005 · the pioneer's decision of 2026-09-29 ("3. B") removed the scheduled retake that ran it in CI.
+    /// control run. contract-005 · the owner's decision of 2026-09-29 ("3. B") removed the scheduled retake that ran it in CI.
     /// </summary>
     [Fact]
     public void Every_named_sabotage_has_a_recorded_red_on_its_claim()
@@ -344,7 +344,7 @@ public sealed partial class HarnessSelfTests
     /// names no sabotage of the suite is refused anywhere; a registered one, named outside CI, is the one applied. A control
     /// run (G-17 round 1, HAR-R1-07) is refused in CI the same way, runs only tests that run, and never with a sabotage.
     ///
-    /// contract-005 · the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "3. B") — in CI, on every
+    /// contract-005 · the owner's decision of 2026-09-29 (contract-005's revision of that date, "3. B") — in CI, on every
     /// run: G-17 round 1 (HAR-R1-01) had admitted one CI run, the scheduled retake, on its own workflow's schedule or by hand,
     /// and this test held both sides of that line. The retake is gone, the harness reads no workflow or event any more, and CI
     /// set is refused whatever started the run. The full retake is run by hand (scripts/e2e-sabotage.sh --all).
@@ -398,7 +398,7 @@ public sealed partial class HarnessSelfTests
     }
 
     /// <summary>
-    /// contract-005 · UC-6 — the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and
+    /// contract-005 · UC-6 — the owner's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and
     /// mock any calls"): every container the harness starts joins the run's network one way, E2ENetwork.OnTheRunNetwork, which
     /// gives it its own loopback address as its only name server and no search domain, so no container of a run can resolve a
     /// real name. Read from the suite's own source: no file but Harness/E2ENetwork.cs joins a container to a network
@@ -1479,17 +1479,17 @@ public sealed partial class HarnessSelfTests
     private static partial Regex ConstructsClaimException();
 
     /// <summary>
-    /// contract-005 · the pioneer's decision of 2026-09-29 — a container builder given a network, or a network mode. Written
+    /// contract-005 · the owner's decision of 2026-09-29 — a container builder given a network, or a network mode. Written
     /// with character classes, so the pattern's own text is not a match.
     /// </summary>
     [GeneratedRegex(@"[.]WithNetwork(?:Mode)?\s*[(]")]
     private static partial Regex JoinsANetwork();
 
-    /// <summary>contract-005 · the pioneer's decision of 2026-09-29 — the engine asked to create a container directly.</summary>
+    /// <summary>contract-005 · the owner's decision of 2026-09-29 — the engine asked to create a container directly.</summary>
     [GeneratedRegex(@"\bCreateContainerAsync\s*[(]")]
     private static partial Regex CreatesAContainer();
 
-    /// <summary>contract-005 · the pioneer's decision of 2026-09-29 — a container created with no network at all.</summary>
+    /// <summary>contract-005 · the owner's decision of 2026-09-29 — a container created with no network at all.</summary>
     [GeneratedRegex(@"NetworkMode\s*=\s*""none""")]
     private static partial Regex WithNoNetwork();
 

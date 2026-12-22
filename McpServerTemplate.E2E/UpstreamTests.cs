@@ -26,7 +26,7 @@ namespace McpServerTemplate.E2E;
 /// serves is read from its own startup line (G-11); where each provider calls, and each tool's arguments, are the suite's
 /// own tables (<see cref="ProviderCalls"/>).
 ///
-/// The pioneer's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and mock any calls") cut the
+/// The owner's decision of 2026-09-29 (contract-005's revision of that date, "2. yes, cut it and mock any calls") cut the
 /// run's network off from real names (<see cref="E2ENetwork.NameServer"/>): every call a server of the run makes is answered
 /// by a fake or fails at the name lookup. <see cref="UpstreamNamesTests"/> holds T-6's last clause, the name lookup.
 ///

@@ -4,7 +4,7 @@ using Xunit.Abstractions;
 namespace McpServerTemplate.E2E;
 
 /// <summary>
-/// contract-005 · T-6 (UC-6) — nothing reaches the internet: the pioneer's ruling, "no internet access mock everything". The run's
+/// contract-005 · T-6 (UC-6) — nothing reaches the internet: the owner's ruling, "no internet access mock everything". The run's
 /// network is internal (<see cref="E2ENetwork.CreateAsync"/>), so no container on it has a route off it, by name or by an address
 /// written as one; UpstreamNamesTests proves the names half.
 ///

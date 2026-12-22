@@ -15,7 +15,7 @@ namespace McpServerTemplate.Infrastructure.Frame;
 /// holds; the caller is within their limits; the arguments fit the declared shape; and the answer
 /// fits its cap. Each refusal is logged as a security event with its rule, and names its rule to
 /// the caller — but a tool, resource or prompt of a provider bound to another identity provider,
-/// which is answered as one that does not exist (contract-005 · T-5, the pioneer's decision of
+/// which is answered as one that does not exist (contract-005 · T-5, the owner's decision of
 /// 2026-09-29; for the resource and the prompt, G-17 round 2) while the log keeps idp-binding.
 /// </summary>
 public sealed class RequestGate(
@@ -271,7 +271,7 @@ public sealed class RequestGate(
 
         if (caller.IdentityProvider != entry.IdentityProvider)
         {
-            // contract-005 · T-5 — the pioneer's decision of 2026-09-29 (contract-005's revision of that date, "1: A"): a caller
+            // contract-005 · T-5 — the owner's decision of 2026-09-29 (contract-005's revision of that date, "1: A"): a caller
             // from another trust domain is answered in the words for a tool that does not exist, as a resource or a prompt of
             // another trust domain already is (AdmitScopedAsync), so the reply never confirms that the tool exists in a trust
             // domain the caller is not in. The log keeps the rule that refused it, idp-binding, and why. Until then the reply
@@ -425,7 +425,7 @@ public sealed class RequestGate(
 
         if (caller.IdentityProvider != entry.IdentityProvider)
         {
-            // contract-005 · G-17 round 2 — the pioneer's decision of 2026-09-29 ("1: A"), as for a tool (AdmitCallAsync): the
+            // contract-005 · G-17 round 2 — the owner's decision of 2026-09-29 ("1: A"), as for a tool (AdmitCallAsync): the
             // reply is the one an item that does not exist gets, and the log keeps the rule that refused it, idp-binding. A
             // resource or a prompt of another trust domain was logged as not-permitted, a tool as idp-binding.
             throw Refuse(caller, key, Refusal.Concealed(

@@ -65,7 +65,7 @@ public sealed class NotEndToEndAttribute(string reason) : Attribute
 /// job checks the variable is unset before it runs anything. The variable is the suite's own, and no product or test-host
 /// file reads it (T-13). The per-push check proves that every test has a sabotage and that each recorded red was taken on its
 /// test's file as it is; the full retake, run by hand (scripts/e2e-sabotage.sh --all), proves the reds. contract-005 · G-17
-/// round 1 (HAR-R1-01, HAR-R1-02) added a scheduled retake in CI, the one CI run that admitted a sabotage; the pioneer's
+/// round 1 (HAR-R1-01, HAR-R1-02) added a scheduled retake in CI, the one CI run that admitted a sabotage; the owner's
 /// decision of 2026-09-29 (contract-005's revision of that date, "3. B") removed it, and with it that admission.
 ///
 /// contract-005 · G-17 round 1 (HAR-R1-07) — and a control run: <see cref="ControlVariable"/> names sabotages whose tests are
@@ -145,7 +145,7 @@ public static partial class Sabotage
     public static T Choose<T>(string name, T value, T sabotaged) => Applies(name) ? sabotaged : value;
 
     /// <summary>
-    /// What a run is given: the sabotage variable, the control variable and CI's variable. contract-005 · the pioneer's
+    /// What a run is given: the sabotage variable, the control variable and CI's variable. contract-005 · the owner's
     /// decision of 2026-09-29 ("3. B") — no longer the event that started a GitHub workflow, nor the workflow: they told the
     /// scheduled retake apart, and no CI run is admitted now, whatever started it.
     /// </summary>
@@ -157,7 +157,7 @@ public static partial class Sabotage
     /// <summary>
     /// What a run does, given what it is given (<paramref name="run"/>) and the registry: no sabotage, the one named, a
     /// control run of the named sabotages' tests, or a refusal to start. Set at all in CI, even empty, either variable is
-    /// refused, on every run — contract-005 · the pioneer's decision of 2026-09-29 ("3. B") removed the scheduled retake, the
+    /// refused, on every run — contract-005 · the owner's decision of 2026-09-29 ("3. B") removed the scheduled retake, the
     /// one CI run G-17 round 1 (HAR-R1-01) had admitted. Outside CI, a name no sabotage has is refused rather than run as an
     /// ordinary run, and so is a run given both variables.
     /// </summary>
@@ -344,7 +344,7 @@ public static partial class Sabotage
     /// contract-005 · G-17 round 1 (HAR-R1-01) — this is what the per-push check holds the record to, and all it can: that each
     /// test file's reds were taken on it as it is. A change to the harness or the product changes no fingerprint, and a
     /// fingerprint anyone can compute is no proof that a red was taken; the full retake, run by hand (scripts/e2e-sabotage.sh
-    /// --all), proves the reds — contract-005 · the pioneer's decision of 2026-09-29 ("3. B"), which removed the scheduled one.
+    /// --all), proves the reds — contract-005 · the owner's decision of 2026-09-29 ("3. B"), which removed the scheduled one.
     /// contract-005 · G-17 round 3 (HAR-R3-02) — one file is the whole test class: <see cref="Problems"/> refuses a test class the
     /// compiler built from any other file as well (<see cref="SourceDocuments"/>), so no part of it lies outside what this hashes.
     /// </summary>

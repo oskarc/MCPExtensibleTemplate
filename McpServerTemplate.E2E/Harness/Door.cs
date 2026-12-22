@@ -10,7 +10,7 @@ using DotNet.Testcontainers.Networks;
 namespace McpServerTemplate.E2E.Harness;
 
 /// <summary>
-/// contract-005 · UC-6 — the pioneer's decision of 2026-09-30, "no internet access mock everything": the run's network is
+/// contract-005 · UC-6 — the owner's decision of 2026-09-30, "no internet access mock everything": the run's network is
 /// internal (<see cref="E2ENetwork.CreateAsync"/>), so no container on it has a route off it, and none can publish a port. The
 /// door is the one way in from the test process: one container of the pinned nginx image, on the run's network at a static
 /// address (<see cref="E2ENetwork.DoorAddress"/>) and on an ordinary network of its own, publishing one port on 127.0.0.1. A
