@@ -788,7 +788,7 @@ Every one of these stops the server at startup, with a message saying what to fi
 
 ### "'…' is not a setting this server reads. Did you mean '…'?"
 
-**Cause**: A key in `Authentication`, `Providers`, `Limits`, `Confirmation`, `Development`, `RateLimit` or `HttpTransport` is misspelled, or belongs to a provider this server does not have.
+**Cause**: A key in `Authentication`, `Providers`, `Limits`, `Confirmation`, `Development`, `RateLimit`, `HttpTransport` or `Audit` is misspelled, or belongs to a provider this server does not have.
 
 **Fix**: Use the key the message suggests, or remove it.
 

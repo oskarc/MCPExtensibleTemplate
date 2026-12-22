@@ -25,7 +25,7 @@ namespace McpServerTemplate.Tests.Audit;
 /// Development, where limits are held in memory, and over a stream, where the caller is the principal the test registers —
 /// the way stdio runs as its Development principal. That principal is the test's to shape: its identity provider, scopes
 /// and token age, which a Development principal never varies. The audit trail on the shipped image, behind TLS with real
-/// tokens and Redis, is the end-to-end suite's to prove, and is owed (docs/deferred/phase-3-audit.md).
+/// tokens and Redis, is the end-to-end suite's to prove, and is owed (docs/deferred/OPEN-WORK.md).
 /// </summary>
 public sealed class StreamServer : IAsyncDisposable
 {

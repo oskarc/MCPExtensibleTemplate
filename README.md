@@ -1,83 +1,62 @@
 # MCP Server Template
 
-A production-ready [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server built with .NET 10 and the official [C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk). Ships with three working providers — SMHI weather forecasts, historical observations, and JSONPlaceholder (fake REST API for testing) — that serve as working examples you can replace with your own API integrations.
+A governed [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server, built on .NET 10 and the official
+[C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk). One server carries many API integrations ("providers"),
+for a small team or a whole organisation. **The frame** around them decides who may use what, and no provider can switch it
+off.
 
-## Features
+Three providers come with it, as examples to replace with your own: SMHI weather forecasts, SMHI historical observations,
+and JSONPlaceholder, a fake REST API for demonstration.
 
-- **Dual transport** — stdio for IDE/local use (Development only), stateless streamable HTTP for hosted multi-client deployments
-- **Bearer-token identity** — OAuth 2.1 resource server; each provider answers to exactly one configured identity provider
-- **A policy per provider** — every tool, resource and prompt declares its scope, risk class and limits; anything undeclared refuses startup, and any request kind the frame does not govern is refused
-- **Per-caller rate limiting** — sliding windows per caller and per caller per tool, held in Redis so they apply across instances
-- **Risk gates** — write tools need a recent token; irreversible tools need a single-use confirmation tied to the exact arguments
-- **Per-client (IP) rate limiting** — HTTP-level protection via ASP.NET Core middleware
-- **HTTP resilience** — retry with exponential backoff + circuit breaker on upstream calls
-- **Structured logging** — Serilog to stderr + rolling files with correlation IDs per tool call
-- **Input validation** — coordinate bounds, parameter allowlists, period allowlists, HTTPS-only base URLs
-- **Response guardrails** — byte-level size limits, schema validation on upstream data
-- **Kestrel hardening** — request body size cap, connection limits, header timeouts
-- **CORS control** — deny-all by default, configurable allowed origins
-- **Environment configs** — Development (verbose, every provider, stdio allowed, this machine only: it refuses to listen beyond loopback) and Production (warnings); Production is the default, and every environment but Development needs Redis, a list of enabled providers and a declared proxy
-- **Tested end to end** — xUnit: unit tests, the shipped HTTP server composed in-process with real tokens, the real program as a child process, and Redis in a container via Testcontainers; and an end-to-end suite that builds the shipped image and runs it in containers — behind TLS, with a real identity provider, a standard OAuth client and faked upstreams, on a network with no internet access
+## What it does and does not do today
+
+**Built**
+
+- **Identity.** Over HTTP, every request carries a bearer token from an identity provider you configure. Each provider
+  answers to exactly one of them.
+- **A policy per provider.** Every tool, resource and prompt declares its scope; every tool also its risk class and limits.
+  Anything undeclared stops the server from starting. A kind of request nobody governs is refused.
+- **Risk gates.** A tool that writes needs a token issued in the last five minutes. An irreversible one needs one from the
+  last minute, and a single-use confirmation tied to the exact arguments.
+- **Limits.** Per address before sign-in, then per caller and per tool, shared by every instance through Redis.
+- **Complete audit of requests.** Each decision is on a chained file before it takes effect. A change that cannot be
+  recorded is not made.
+- **Safe defaults.** With no environment set the server runs as Production, and it refuses to start without what
+  Production needs.
+
+**Not built yet**
+
+- **Nothing shuts a caller off.** The server refuses, records and alerts, each time. It does not count refusals, suspend a
+  caller or revoke a token. Until it does, that is
+  [done by hand at the identity provider](docs/09-ACCESS-AND-ENFORCEMENT.md#shutting-a-caller-off-today).
+- **Outbound calls are neither guarded nor recorded.** The hosts a provider declares are checked at startup, not on each
+  call.
+- **Tool descriptions are not pinned**, so a changed one reaches clients unnoticed.
+
+The rules, built and planned, are in [Access and enforcement](docs/09-ACCESS-AND-ENFORCEMENT.md). The order of the work is
+in the [roadmap](docs/06-SECURITY-ROADMAP.md), and what must be fixed before a release in
+[Open work](docs/deferred/OPEN-WORK.md).
 
 ## Project Structure
 
 ```
-├── McpServerTemplate/                    # The server
-│   ├── Program.cs                        # Entry point — settings read once, transport, logging, exit codes
+├── McpServerTemplate/              # The server
+│   ├── Program.cs                  # Entry point: settings read once, transport, logging, exit codes
 │   ├── Infrastructure/
-│   │   ├── Frame/                        # The policy frame: policies, request gate, limits, confirmation, startup checks
-│   │   ├── Audit/                        # The audit trail: events, the chained file, --verify-audit, the collector copy
-│   │   ├── Identity/                     # Bearer-token identity, one scheme per identity provider; transport and origin guards
-│   │   ├── HttpServerComposition.cs      # The HTTP host: listener, allowed hosts, proxies, per-address limit, /mcp
-│   │   ├── LogSafe.cs                    # What reaches a log line is escaped and cut
-│   │   ├── LineSafeLogging.cs            # One event, one line, in front of every log sink
-│   │   ├── ProviderResilience.cs         # Retry, circuit breaker and timeouts for upstream calls
-│   │   ├── ToolCallLoggingFilter.cs      # Correlation IDs, timing, arg sanitization
-│   │   └── HealthEndpoints.cs            # /healthz and /readyz
-│   ├── Providers/
-│   │   ├── BuiltInProviders.cs           # The provider modules this server ships with
-│   │   ├── JsonPlaceholder/              # Fake REST API provider (testing/demo)
-│   │   │   ├── JsonPlaceholderModule.cs          # Name, policy, types, settings
-│   │   │   ├── JsonPlaceholderApiClient.cs       # Typed HTTP client
-│   │   │   ├── JsonPlaceholderConfig.cs          # Strongly-typed config
-│   │   │   ├── JsonPlaceholderFormatters.cs      # LLM-optimized output
-│   │   │   ├── JsonPlaceholderServiceRegistration.cs # DI registration
-│   │   │   ├── JsonPlaceholderTools.cs           # MCP tools (get_blog_post, create_blog_post, etc.)
-│   │   │   └── Models/                           # DTOs (Post, Comment, Todo)
-│   │   ├── Smhi/                         # Weather forecast provider (example)
-│   │   │   ├── SmhiModule.cs             # Name, policy, types, settings
-│   │   │   ├── SmhiApiClient.cs          # Typed HTTP client with resilience
-│   │   │   ├── SmhiConfig.cs             # Strongly-typed config
-│   │   │   ├── SmhiFormatters.cs         # LLM-optimized output formatting
-│   │   │   ├── SmhiPrompts.cs            # MCP prompt templates
-│   │   │   ├── SmhiResources.cs          # MCP resources (symbol codes, coverage)
-│   │   │   ├── SmhiServiceRegistration.cs# DI registration
-│   │   │   ├── SmhiTools.cs              # MCP tools (get_forecast, get_current_weather, etc.)
-│   │   │   └── Models/                   # API response DTOs
-│   │   └── SmhiObs/                      # Historical observations provider (example)
-│   │       ├── SmhiObsApiClient.cs
-│   │       ├── SmhiObsTools.cs           # get_recent_temperature, get_temperature_history, etc.
-│   │       └── ...
-│   ├── appsettings.json                  # Base configuration
-│   ├── appsettings.Development.json      # Debug logging, every provider, the stdio principal
-│   └── appsettings.Production.json       # Warning level, the SMHI providers only
-├── McpServerTemplate.Tests/              # The fast suite: unit tests, the server in-process, the program as a child process
-├── McpServerTemplate.E2E/                # The end-to-end suite: the shipped image, run in containers
-├── McpServerTemplate.E2EHost/            # Test-only host for the end-to-end suite; never part of the shipped image
-├── McpServerTemplate.TestIssuer/         # Test-only token issuer; never part of the shipped image
-├── McpServerTemplate.Testing/            # Test identity provider and test certificates shared by the suites
-├── Dockerfile                            # The shipped image
-├── scripts/                              # e2e-sabotage.sh (shows each end-to-end test failing when its claim is broken), secret-scan.sh
-└── docs/                                 # Comprehensive documentation
-    ├── README.md                     # Documentation index and navigation
-    ├── 01-ARCHITECTURE.md            # Technical deep dive & design patterns
-    ├── 02-ARCHITECTURE-FLOWCHARTS.md # 10 visual flowcharts (Mermaid diagrams)
-    ├── 03-TESTING-STRATEGY.md        # Testing approach & examples
-    ├── 04-CONFIGURATION.md           # Complete configuration reference
-    ├── 05-USAGE-GUIDE-BEGINNERS.md   # Beginner-friendly guide with examples
-    ├── 06-SECURITY-ROADMAP.md        # Security hardening roadmap (strict form)
-    ├── 07-SECURITY-FLOWCHARTS.md     # 17 diagrams of the hardened design
-    └── artifacts/                    # Interactive field guide and HTML roadmap
+│   │   ├── Frame/                  # Policies, request gate, limits, confirmation, startup checks
+│   │   ├── Audit/                  # The audit trail: events, the chained file, --verify-audit, the collector copy
+│   │   ├── Identity/               # Bearer tokens, one scheme per identity provider
+│   │   └── HttpServerComposition.cs  # The HTTP host: listener, allowed hosts, proxies, per-address limit, /mcp
+│   ├── Providers/                  # JsonPlaceholder, Smhi, SmhiObs, and BuiltInProviders.cs, which lists them
+│   └── appsettings*.json           # Base, Development and Production settings
+├── McpServerTemplate.Tests/        # The fast suite
+├── McpServerTemplate.E2E/          # The end-to-end suite: the shipped image, run in containers
+├── McpServerTemplate.E2EHost/      # Test-only host; never in the shipped image
+├── McpServerTemplate.TestIssuer/   # Test-only token issuer; never in the shipped image
+├── McpServerTemplate.Testing/      # Test identity provider and certificates, shared by the suites
+├── Dockerfile                      # The shipped image
+├── scripts/                        # e2e-sabotage.sh (shows each end-to-end test can fail), secret-scan.sh
+└── docs/                           # Start at docs/README.md
 ```
 
 ## Quick Start
@@ -90,9 +69,11 @@ A production-ready [Model Context Protocol](https://modelcontextprotocol.io/) (M
 ### Build
 
 ```bash
-cd McpServerTemplate
-dotnet build
+dotnet build McpServerTemplate.sln
 ```
+
+If the restore stops on `NU1903`, a package has a published vulnerability. That is the audit doing its work:
+[Open work](docs/deferred/OPEN-WORK.md) names the ones known now.
 
 ### Run in stdio mode (IDE / local)
 
@@ -152,9 +133,8 @@ dotnet test McpServerTemplate.E2E      # the end-to-end suite: builds the image 
 
 ## Client Configuration
 
-### Claude Desktop
-
-Add to your `claude_desktop_config.json`:
+Claude Desktop (`claude_desktop_config.json`) and Cursor (its MCP settings) read this form. VS Code (`.vscode/mcp.json`)
+reads the same with `servers` in place of `mcpServers`.
 
 ```json
 {
@@ -168,48 +148,16 @@ Add to your `claude_desktop_config.json`:
 }
 ```
 
-Or connect to a running HTTP instance by passing a token. (A client that supports MCP authorization discovers the identity provider from the server's `401` instead, and needs the server at the https address `Authentication:Resource` names — behind TLS, not the plain-http local run above.)
+To reach a running HTTP instance, pass a token. A client that supports MCP authorization finds the identity provider from
+the server's `401` instead, and needs the server at the https address `Authentication:Resource` names: behind TLS, not the
+plain-http local run above.
 
 ```json
 {
   "mcpServers": {
     "weather": {
       "url": "http://localhost:3001/mcp",
-      "headers": {
-        "Authorization": "Bearer <token>"
-      }
-    }
-  }
-}
-```
-
-### VS Code (Claude Code / Copilot)
-
-Add to your `.vscode/mcp.json`:
-
-```json
-{
-  "servers": {
-    "weather": {
-      "command": "dotnet",
-      "args": ["run", "--project", "/absolute/path/to/McpServerTemplate"],
-      "env": { "ASPNETCORE_ENVIRONMENT": "Development" }
-    }
-  }
-}
-```
-
-### Cursor
-
-Add to your Cursor MCP settings:
-
-```json
-{
-  "mcpServers": {
-    "weather": {
-      "command": "dotnet",
-      "args": ["run", "--project", "/absolute/path/to/McpServerTemplate"],
-      "env": { "ASPNETCORE_ENVIRONMENT": "Development" }
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
@@ -217,51 +165,38 @@ Add to your Cursor MCP settings:
 
 ## Configuration
 
-All settings live in `appsettings.json` and can be overridden via environment variables or command-line args. The full reference is [docs/04-CONFIGURATION.md](docs/04-CONFIGURATION.md).
+Settings come from `appsettings.json`, environment variables and the command line. The full reference is
+[docs/04-CONFIGURATION.md](docs/04-CONFIGURATION.md). The ones every deployment decides:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `Transport` | `stdio` | `stdio` or `http` |
-| `HttpTransport:Port` | `3001` | HTTP listen port |
-| `HttpTransport:BindAddress` | `localhost` | An IP address (IPv4 in standard dotted-decimal form; a link-local IPv6 address with its interface's zone), `localhost`, or an all-interfaces spelling (`0.0.0.0`, `::`, `[::]`, `*`, `+`), written alone: the port is `HttpTransport:Port`. Anything else stops the server. Any bind that is not loopback needs `HttpTransport:AllowedHosts`, and is refused in Development |
-| `HttpTransport:AllowedHosts` | loopback names | The host names clients use (`mcp.example.com`), each written exactly as a request's `Host` carries it, without the port: ASCII (punycode for an internationalised name), no `*`, no trailing dot, no whitespace, an IPv6 address in brackets (`[::1]`). Required off loopback; `0.0.0.0`, `[::]`, `::` and an empty entry are refused |
-| `HttpTransport:AllowedOrigins` | `[]` | CORS allowed origins (empty = deny all) |
-| `Authentication:IdentityProviders:{name}:*` | — | Authority, issuer, algorithms, scope catalog and client claim per identity provider (HTTP). The client claim (`ClientIdClaim`) is exactly one of `azp` (Keycloak, Entra ID v2), `cid` (Okta), `appid` (Entra ID v1) or `client_id` (the default) |
+| `Transport` | `stdio` | `stdio` (Development only) or `http` |
+| `Authentication:Resource` | — | The server's public https address, ending in `/mcp`. Tokens must be issued for exactly this |
+| `Authentication:IdentityProviders:{name}:*` | — | Authority, issuer, algorithms, scope catalog and client claim of each identity provider |
 | `Providers:Enabled` | — | The providers this deployment serves. Required outside Development |
 | `Providers:{Name}:IdentityProvider` | — | The one identity provider a provider answers to. Required |
-| `Limits:Redis` | — | Redis connection string for per-caller limits and used confirmations. Required outside Development |
-| `Limits:PerPrincipalPerMinute` | `120` | Requests per caller per minute, across all instances. Each tool's own limit is in its provider's policy |
-| `Confirmation:Key` | — | Base64 key (32+ bytes) signing confirmations. Required if any irreversible tool is enabled |
-| `Providers:JsonPlaceholder:BaseUrl` | `https://jsonplaceholder.typicode.com` | Fake REST API (must be HTTPS) |
-| `Providers:Smhi:BaseUrl` | SMHI API URL | Must be absolute HTTPS |
-| `Providers:SmhiObs:BaseUrl` | SMHI Obs API URL | Must be absolute HTTPS |
+| `Limits:Redis` | — | Where limits and used confirmations are kept. Required outside Development |
+| `Limits:PerPrincipalPerMinute` | `120` | Requests per caller per minute, across all instances |
+| `Confirmation:Key` | — | Signs confirmations. Required if an irreversible tool is enabled |
+| `HttpTransport:KnownProxies` or `HttpTransport:KnownNetworks` | — | The proxy that terminates TLS. Required outside Development |
+| `HttpTransport:AllowedHosts` | loopback names | The host names clients use. Required on any address that is not loopback |
+| `Audit:Path` | `logs/audit` | Where the audit trail is written |
 
-### Environment-specific overrides
-
-- **Development** (`ASPNETCORE_ENVIRONMENT=Development`) — Debug logging, all three providers, in-memory limits allowed, the SMHI providers' user agent marked `-dev`; for this machine only — a bind address that is not loopback stops the server
-- **Production** (`ASPNETCORE_ENVIRONMENT=Production`, and the default) — Warning level, the SMHI providers only (the demo provider is not enabled); the 30 newest log files are kept, one a day and another whenever a day's file passes 50 MB
-
-Every environment but Development — Production, Staging, a misspelled name — requires `Limits:Redis`, `Providers:Enabled` and a declared proxy.
-
-An unknown or retired key in the `Authentication`, `Providers`, `Limits`, `Confirmation`, `Development`, `RateLimit`, `HttpTransport` or `Audit` sections stops the server from starting: an unknown key is named with the nearest real one, a retired key with why it is gone. Any `Kestrel` key is refused as well — the listener is configured from `HttpTransport` alone. A setting the server would silently ignore is refused rather than trusted.
+A setting the server does not know, in any section it governs, stops it from starting and is named with the nearest real
+one. A setting it would silently ignore is refused rather than trusted.
 
 ## Documentation
 
-Comprehensive documentation is available in the [docs/](docs/) folder:
-
-- **[docs/README.md](docs/README.md)** — Navigation guide, learning paths by role
-- **[docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md)** — Technical deep dive: 4-layer architecture, data flow, DI patterns
-- **[docs/02-ARCHITECTURE-FLOWCHARTS.md](docs/02-ARCHITECTURE-FLOWCHARTS.md)** — 10 visual flowcharts (Mermaid diagrams)
-- **[docs/03-TESTING-STRATEGY.md](docs/03-TESTING-STRATEGY.md)** — Testing approach, xUnit examples, best practices
-- **[docs/04-CONFIGURATION.md](docs/04-CONFIGURATION.md)** — Complete config reference, environment selection, scenarios
-- **[docs/05-USAGE-GUIDE-BEGINNERS.md](docs/05-USAGE-GUIDE-BEGINNERS.md)** — Newbie-friendly guide with step-by-step examples
-- **[docs/06-SECURITY-ROADMAP.md](docs/06-SECURITY-ROADMAP.md)** — Security hardening roadmap: requirements, target architecture, phased plan, compliance matrix
-- **[docs/07-SECURITY-FLOWCHARTS.md](docs/07-SECURITY-FLOWCHARTS.md)** — 17 diagrams of the hardened design: trust boundaries, refusal paths, revocation, audit chain
-- **[docs/artifacts/security-guide/index.html](docs/artifacts/security-guide/index.html)** — MCP Hardening Field Guide: 17 interactive chapters explaining each flow and phase (open in a browser)
-
-**New to the project?** Start with [docs/05-USAGE-GUIDE-BEGINNERS.md](docs/05-USAGE-GUIDE-BEGINNERS.md).
-
-**Building features?** Read [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md).
+| Read | For |
+|---|---|
+| [Usage guide](docs/05-USAGE-GUIDE-BEGINNERS.md) | What the server is and how to run it, from nothing |
+| [Configuration](docs/04-CONFIGURATION.md) | Every setting, and a complete deployment |
+| [Architecture](docs/01-ARCHITECTURE.md) and its [flowcharts](docs/02-ARCHITECTURE-FLOWCHARTS.md) | How it is built, and how to add a provider |
+| [Access and enforcement](docs/09-ACCESS-AND-ENFORCEMENT.md) | Who gets in, what happens on unauthorised use, when a caller is shut off |
+| [Audit trail](docs/08-AUDIT-TRAIL.md) and [alert rules](docs/siem/README.md) | What is recorded, how to check it, what raises an alert |
+| [Security flowcharts](docs/07-SECURITY-FLOWCHARTS.md) and [roadmap](docs/06-SECURITY-ROADMAP.md) | The security design, built and planned |
+| [Testing](docs/03-TESTING-STRATEGY.md) | The two suites, and how to test a provider |
+| [Open work](docs/deferred/OPEN-WORK.md) | What is unfinished, and the choices that can still be changed |
 
 ## MCP Tools
 
@@ -309,40 +244,11 @@ Send `tools/list` to a running server to confirm the set.
 |--------|-------------|
 | `forecast_briefing` | Structured weather briefing template with current conditions + outlook |
 
-## Architecture
-
-### Resilience Pipeline
-
-Upstream HTTP calls go through a resilience pipeline powered by `Microsoft.Extensions.Http.Resilience`. Each provider's deadlines come from its policy:
-
-1. **Retry** — up to 2 retries (3 attempts) with exponential backoff (500 ms initial delay) for transient failures
-2. **Circuit breaker** — opens when half of at least 5 calls fail within the sampling window (30 s; 45 s for SMHI observations), and half-opens after 15 s
-3. **Timeout** — per attempt and in total, retries included: SMHI forecasts 10 s and 35 s, SMHI observations 20 s and 70 s, JSONPlaceholder 5 s and 20 s
-
-### Tool Call Lifecycle
-
-Every MCP request passes the frame's checks in order:
-
-1. **Request kind** — only the request kinds the frame governs go further; anything else is refused
-2. **LoggingFilter** — assigns a crypto-random correlation ID, logs arguments (names only at Info level), starts a timer
-3. **Request gate** — signed in → known item → right identity provider → scope → risk gate → per-caller limits → argument shape; each refusal is logged as a security event under its rule, and the caller is told the rule — except that an item bound to another identity provider is refused in the same words as one that does not exist, so a refusal never confirms what another trust domain holds
-4. **Tool execution** — the provider's tool method runs, calling the upstream API through the resilient HTTP client
-5. **Output cap** — an answer larger than the tool's policy allows is withheld, not cut short
-
-### Output Engineering
-
-Tool responses are formatted for LLM consumption, not raw JSON:
-
-- All values are labelled with units (e.g. `Temperature: 12.3 C`)
-- Large datasets are summarized (48-entry forecast cap, 50k observation limit)
-- Missing data is handled gracefully with explicit notes
-- Recovery hints are included in error messages
-
 ## Creating Your Own Provider
 
-See [docs/01-ARCHITECTURE.md#4-provider-layer-api-integration-logic](docs/01-ARCHITECTURE.md#4-provider-layer-api-integration-logic) and [docs/02-ARCHITECTURE-FLOWCHARTS.md#10-adding-a-new-provider-step-by-step](docs/02-ARCHITECTURE-FLOWCHARTS.md#10-adding-a-new-provider-step-by-step) for detailed guidance.
-
-Quick steps:
+The parts of a provider are described in
+[the architecture guide](docs/01-ARCHITECTURE.md#4-provider-layer-api-integration-logic), and the steps are drawn in
+[the flowcharts](docs/02-ARCHITECTURE-FLOWCHARTS.md#8-adding-a-new-provider).
 
 1. Create a folder under `Providers/YourApi/`
 2. Add these files following the JsonPlaceholder or SMHI pattern:
@@ -366,21 +272,9 @@ Quick steps:
 
 Nothing is found by scanning the assembly: a class no module names is not served. A tool without a policy, a policy without a tool, a scope the provider's identity provider cannot issue, or a `BaseUrl` outside the policy's hosts stops the server from starting, with a message saying what to fix.
 
-A provider registers its own services and nothing of the server's. Its module may register types from its own assembly and namespace, the HTTP-client and resilience plumbing its client is built from, and options over those. Anything else — a logger, a cache, an authentication or hosting service, another package's client — stops the server from starting, naming the provider and the type; so does a provider declared in a namespace that holds another provider's. Logging, options, metrics and the one shared memory cache are laid by the frame before any provider registers. A provider that needs more has it added to the frame's list on purpose (`Infrastructure/Frame/FrameIntegrity.cs`).
-
-## Security
-
-- **Authentication** — a bearer token from a configured identity provider on every HTTP request; the caller's trust domain decides which providers it can reach
-- **Policy frame** — every request is checked against its provider's declared policy; a provider cannot remove or add to the frame's checks, and may register nothing but its own services and its HTTP client's plumbing
-- **Input validation** — coordinates, parameter IDs, and period values are validated against allowlists
-- **Response limits** — every tool's answer is capped by its policy; the SMHI clients also byte-count upstream responses (enforcing each provider's declared upstream cap for every provider is the next phase's work)
-- **HTTPS enforcement** — provider base URLs must be absolute HTTPS at startup
-- **Kestrel hardening** — 1 MB request body limit, 100 max connections, 30 s header timeout
-- **Rate limiting** — per caller and per caller per tool, across instances (agentic loop protection) + per-IP (HTTP abuse protection; behind a proxy this is the address the proxy reports — see [docs/04-CONFIGURATION.md](docs/04-CONFIGURATION.md))
-- **Audit trail** — every decision is written to a chained file before it takes effect: who asked, for what, whether it was allowed and by which rule; a change is refused when its record cannot be written, and the server checks its own file with `--verify-audit` ([docs/08-AUDIT-TRAIL.md](docs/08-AUDIT-TRAIL.md))
-- **Log safety** — the ordinary log never holds an argument's value; every value that reaches a log line is escaped (a line break as `\n`, an invisible character as `\uXXXX`) and long values are cut, so one event is one line and none can be forged; log paths validated against traversal
-- **CORS** — deny-all by default when in HTTP mode
-- **Binding** — defaults to `localhost`, not `0.0.0.0`; Development refuses anything else, and the developer error page is never switched on in any environment
+A provider registers its own services and nothing of the server's: its own types, its HTTP client's plumbing, and options
+over those. Anything else stops the server, naming the provider and the type. The full rule is in
+[the architecture guide](docs/01-ARCHITECTURE.md#adding-a-new-provider).
 
 ## Troubleshooting
 
@@ -393,19 +287,6 @@ A provider registers its own services and nothing of the server's. Its module ma
 | Upstream API errors / timeouts | Check your network connection. The circuit breaker will auto-recover after 15 s. See logs for details. |
 | `BaseUrl … must be an absolute HTTPS address` at startup | Provider `BaseUrl` values in config must use `https://`. HTTP is not allowed for security. |
 | No tools showing up in client | A caller sees only the tools whose scope it holds, from providers bound to its identity provider. Check the token's scopes (or `Development:DevPrincipal:Scopes`) and `Providers:Enabled`. |
-
-## Dependencies
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol) | 2.2.0 | Official MCP SDK |
-| [ModelContextProtocol.AspNetCore](https://www.nuget.org/packages/ModelContextProtocol.AspNetCore) | 2.2.0 | Streamable HTTP transport, protected-resource metadata |
-| [Microsoft.AspNetCore.Authentication.JwtBearer](https://www.nuget.org/packages/Microsoft.AspNetCore.Authentication.JwtBearer) | 10.0.11 | Bearer-token validation |
-| [JsonSchema.Net](https://www.nuget.org/packages/JsonSchema.Net) | 9.4.0 | Tool arguments checked against their schema |
-| [StackExchange.Redis](https://www.nuget.org/packages/StackExchange.Redis) | 3.3.1 | Per-caller limits and used confirmations, across instances |
-| [Microsoft.Extensions.Http.Resilience](https://www.nuget.org/packages/Microsoft.Extensions.Http.Resilience) | 10.1.0 | Retry + circuit breaker |
-| [Serilog.AspNetCore](https://www.nuget.org/packages/Serilog.AspNetCore) | 9.0.0 | Structured logging |
-| [Serilog.Sinks.File](https://www.nuget.org/packages/Serilog.Sinks.File) | 6.0.0 | Rolling file log sink |
 
 ## License
 

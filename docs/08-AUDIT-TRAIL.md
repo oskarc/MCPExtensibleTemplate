@@ -2,7 +2,10 @@
 
 Every decision the server makes about a request is written down before it takes effect: who asked, for what, whether it
 was let through, and by which rule. This document says what is written, where, how to check it, and what happens when it
-cannot be written. It describes the server as built by contract-006 (roadmap Phase 3).
+cannot be written. It describes the server as it is built today.
+
+What a caller may do, and what happens to one who breaks the rules, is in
+[Access and enforcement](09-ACCESS-AND-ENFORCEMENT.md).
 
 ## What is recorded
 
@@ -200,11 +203,11 @@ whatever a tool calls through the platform's HTTP client carries it on.
 
 Rules for a monitoring system are in [siem/alerts](siem/alerts), with what each needs in [siem/README.md](siem/README.md).
 
-## Where this departs from the roadmap
+## Good to know when reading the trail
 
-- The roadmap words `mcp_tool_call` as "allowed and completed". It is written when the call is admitted, before it
-  runs, so that nothing irreversible can happen and have no record. Completion is in the ordinary log and the trace.
+- `mcp_tool_call` means the call was admitted, not that it finished. It is written before the tool runs, so that nothing
+  irreversible can happen and have no record. Completion is in the ordinary log and the trace.
 - Requests the SDK turns away before the server's own checks run (a method the negotiated protocol version does not
   have) are recorded on the way out, after the fact, with the rule `rejected-by-protocol`.
 - The collector copy is OTLP over HTTP written with the platform's own HTTP client; no OpenTelemetry package is used.
-- The tool-lock hash the roadmap names on `sys_startup` is written as absent until the tool lock exists.
+- `sys_startup` gives the tool-lock hash as absent: the tool lock is not built yet.

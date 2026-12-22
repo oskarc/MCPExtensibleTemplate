@@ -10,8 +10,8 @@ namespace McpServerTemplate.Tests;
 /// can be checked. An operator who follows a document that names a refused setting or a removed
 /// mechanism believes they are protected by something that is not there.
 ///
-/// The roadmap (06), the reports and the contracts are history and plans, and are not checked
-/// here; the interactive field guide presents the plan.
+/// The roadmap (06) names settings that are planned, and the contracts are history: neither is
+/// checked here.
 /// </summary>
 public partial class DocumentationTests
 {
@@ -493,8 +493,8 @@ public partial class DocumentationTests
     private static partial Regex RetiredBlock();
 
     // The sections SettingsAllowlist.GovernedSections names; HttpTransport and Kestrel since contract-005 ·
-    // G-12 (2). No Kestrel key is a setting the server reads, so a document naming one fails here.
-    [GeneratedRegex(@"\b(Authentication|Providers|Limits|Confirmation|Development|RateLimit|HttpTransport|Kestrel)(:|__)[A-Za-z0-9_{}*]+((:|__)[A-Za-z0-9_{}*]+)*")]
+    // G-12 (2), Audit since a document named an Audit setting that does not exist. No Kestrel key is a setting the server reads, so a document naming one fails here.
+    [GeneratedRegex(@"\b(Authentication|Providers|Limits|Confirmation|Development|RateLimit|HttpTransport|Kestrel|Audit)(:|__)[A-Za-z0-9_{}*]+((:|__)[A-Za-z0-9_{}*]+)*")]
     private static partial Regex GovernedKey();
 
     [GeneratedRegex(@"\]\((?<target>[^)\s]+)\)")]
